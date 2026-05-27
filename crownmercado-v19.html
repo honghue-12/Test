@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrownMercado — Content Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root{
+  --ink:#1d1d1f;--body:#3a3a3c;--muted:#8e8e93;--dim:#c7c7cc;
+  --rule:#e5e5ea;--surf:#f2f2f7;--white:#fff;
+  --red:#c8102e;--red-h:#e01232;--red-a:rgba(200,16,46,.07);
+  --grn:#34c759;--grn-a:rgba(52,199,89,.10);
+  --blu:#007aff;--blu-a:rgba(0,122,255,.09);
+  --amb:#ff9500;--amb-a:rgba(255,149,0,.10);
+  --sh-xs:0 1px 3px rgba(0,0,0,.06);--sh-sm:0 2px 8px rgba(0,0,0,.08);
+  --sh:0 4px 16px rgba(0,0,0,.10);--sh-lg:0 8px 32px rgba(0,0,0,.14);
+  --sh-r:0 4px 14px rgba(200,16,46,.25);
+  --r:8px;--r-lg:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',-apple-system,sans-serif;font-size:13px;line-height:1.5;color:var(--ink);background:var(--surf)}
+
+/* ── MOBILE WALL ── */
+.mwall{display:none;position:fixed;inset:0;z-index:9999;background:var(--white);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center}
+@media(max-width:800px){.mwall{display:flex}}
+.mwall-ico{width:52px;height:52px;background:var(--red-a);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mwall-ico svg{width:24px;height:24px;color:var(--red)}
+
+/* ── SHELL: sidebar(180) + content ── */
+.shell{display:grid;grid-template-columns:180px 1fr;grid-template-rows:48px 1fr;height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 16px;gap:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--rule);z-index:100;position:relative}
+.logo{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.logo-mark{width:16px;height:14px;background:var(--red);clip-path:polygon(50% 0%,100% 100%,0% 100%);flex-shrink:0}
+.logo em{font-style:normal;color:var(--red)}
+/* Search — center, max 260px */
+.tb-search{flex:1;max-width:260px;margin:0 auto;display:flex;align-items:center;gap:6px;background:var(--surf);border:1px solid var(--rule);border-radius:6px;padding:5px 9px;transition:all .13s}
+.tb-search:focus-within{background:var(--white);border-color:var(--blu);box-shadow:0 0 0 3px rgba(0,122,255,.09)}
+.tb-search input{flex:1;background:none;border:none;outline:none;font:inherit;font-size:12px;color:var(--ink)}
+.tb-search input::placeholder{color:var(--muted)}
+.tb-search.off{opacity:0;pointer-events:none}
+.tb-clr{width:15px;height:15px;border-radius:50%;background:var(--dim);border:none;cursor:pointer;display:none;align-items:center;justify-content:center;flex-shrink:0}
+.tb-clr svg{width:7px;height:7px;color:white}
+.tb-clr.show{display:flex}
+.tb-cnt{font-size:10px;color:var(--muted);display:none;white-space:nowrap}
+.tb-cnt.show{display:block}
+/* Right: user */
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:7px;position:relative}
+.u-pill{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:980px;background:var(--surf);border:1px solid var(--rule);cursor:pointer;transition:all .12s}
+.u-pill:hover{background:var(--white);box-shadow:var(--sh-xs)}
+.u-av{width:20px;height:20px;border-radius:50%;background:var(--red);color:white;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.u-name{font-size:12px;font-weight:500;color:var(--ink)}
+.u-dd{position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh-lg);padding:4px;min-width:156px;z-index:200;display:none}
+.u-dd.on{display:block;animation:pop .12s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+.dd-row{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:5px;font-size:12px;color:var(--body);cursor:pointer;transition:background .1s}
+.dd-row:hover{background:var(--surf)}
+.dd-row svg{width:13px;height:13px;flex-shrink:0;color:var(--muted)}
+.dd-sep{height:1px;background:var(--rule);margin:3px 0}
+.dd-row.danger{color:var(--red)}.dd-row.danger svg{color:var(--red)}
+.pro-badge{font-size:9px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:3px;background:linear-gradient(135deg,var(--red),#a00020);color:white}
+
+/* ── SIDEBAR ── */
+.sidebar{background:rgba(248,248,250,.97);border-right:1px solid var(--rule);padding:12px 6px;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.nav{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:400;color:var(--body);transition:all .11s;user-select:none}
+.nav:hover{background:rgba(0,0,0,.04);color:var(--ink)}
+.nav.on{background:rgba(0,122,255,.09);color:var(--blu);font-weight:600}
+.nav svg{width:14px;height:14px;flex-shrink:0;color:var(--muted)}
+.nav.on svg{color:var(--blu)}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;background:var(--rule);color:var(--muted);padding:1px 5px;border-radius:6px;min-width:16px;text-align:center}
+.nav.on .nav-badge{background:rgba(0,122,255,.13);color:var(--blu)}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--amb);flex-shrink:0;margin-left:auto;display:none}
+.ndiv{height:1px;background:var(--rule);margin:6px 9px}
+/* Credit bar */
+.credit-box{margin-top:auto;padding:9px;border-top:1px solid var(--rule)}
+.credit-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.credit-label{font-size:11px;font-weight:600;color:var(--ink)}
+.credit-val{font-size:11px;font-weight:700;color:var(--red)}
+.bar{height:3px;background:var(--rule);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.bar-fill{height:100%;background:var(--red);border-radius:2px;transition:width .4s}
+.storage-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+
+/* ── VIEWS ── */
+.content{overflow:hidden;display:flex;flex-direction:column}
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.on{display:flex}
+.gone{display:none!important}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 14px;height:32px;border-radius:6px;font:500 12px/1 'Inter',sans-serif;cursor:pointer;border:none;transition:all .13s;white-space:nowrap;flex-shrink:0}
+.btn-p{background:var(--red);color:white;box-shadow:var(--sh-r)}
+.btn-p:hover{background:var(--red-h);transform:translateY(-1px)}
+.btn-p:active{transform:none}
+.btn-p:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.btn-g{background:var(--white);color:var(--body);border:1px solid var(--rule)}
+.btn-g:hover{background:var(--surf)}
+.btn-ink{background:var(--ink);color:white}
+.btn-ink:hover{background:#333}
+.btn-sm{height:26px;padding:0 10px;font-size:11px;border-radius:5px}
+.btn-xs{height:22px;padding:0 8px;font-size:10px;border-radius:4px}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dots{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+@keyframes igPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* ──────────────────────────────────
+   LIBRARY
+────────────────────────────────── */
+.lib-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;flex-shrink:0}
+.lib-ht{font-size:20px;font-weight:700;letter-spacing:-.025em}
+.lib-hs{font-size:11px;color:var(--muted);margin-top:2px}
+.stat-row{display:flex;gap:8px;padding:0 22px 14px;flex-shrink:0}
+.stat{flex:1;background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;cursor:pointer;position:relative;overflow:hidden;transition:box-shadow .13s}
+.stat:hover{box-shadow:var(--sh-sm)}
+.stat.sel{outline-offset:-1px}
+.stat.all.sel{outline:2px solid var(--blu)}
+.stat.done.sel{outline:2px solid var(--grn)}
+.stat.prog.sel{outline:2px solid var(--amb)}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat.all::before{background:var(--blu)}.stat.done::before{background:var(--grn)}.stat.prog::before{background:var(--amb)}
+.stat-n{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.stat-l{font-size:10px;color:var(--muted);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.pgrid{flex:1;overflow-y:auto;padding:0 22px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start}
+.pgrid::-webkit-scrollbar{width:3px}
+.pgrid::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+.pcard{background:var(--white);border:1.5px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:all .14s}
+.pcard:hover{border-color:rgba(0,122,255,.3);box-shadow:var(--sh);transform:translateY(-2px)}
+.pcard.active{border-color:rgba(255,149,0,.5);box-shadow:0 0 0 3px rgba(255,149,0,.09)}
+.pthumb{height:90px;position:relative;overflow:hidden}
+.pthumb-ov{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .14s}
+.pcard:hover .pthumb-ov{opacity:1}
+.pthumb-ov svg{width:22px;height:22px;color:white}
+.pstat{position:absolute;top:7px;left:7px;font-size:9px;font-weight:700;color:white;padding:2px 6px;border-radius:3px}
+.ps-edit{background:rgba(255,149,0,.9)}.ps-done{background:rgba(52,199,89,.9)}.ps-rev{background:rgba(0,122,255,.9)}
+.pbody{padding:10px 11px 9px}
+.pname{font-size:12px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmeta{font-size:10px;color:var(--muted);margin-bottom:7px}
+.pouts{display:flex;gap:4px;flex-wrap:wrap}
+.pout{font-size:9px;font-weight:600;padding:2px 6px;border-radius:3px;display:flex;align-items:center;gap:3px}
+.pout svg{width:8px;height:8px}
+.pout.ok{background:var(--grn-a);color:#1a8a3a}
+.pout.nd{background:var(--surf);color:var(--muted);border:1px solid var(--rule)}
+.pnew{border:1.5px dashed var(--dim);min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--white)}
+.pnew:hover{border-color:var(--blu);transform:translateY(-2px);box-shadow:var(--sh)}
+.pnew-ico{width:30px;height:30px;border-radius:50%;border:2px dashed var(--dim);display:flex;align-items:center;justify-content:center;transition:all .13s}
+.pcard:hover .pnew-ico{border-color:var(--blu)}
+.pnew-ico svg{width:16px;height:16px;color:var(--muted)}
+.pcard:hover .pnew-ico svg{color:var(--blu)}
+.pnew-l{font-size:11px;font-weight:500;color:var(--muted);transition:color .13s}
+.pcard:hover .pnew-l{color:var(--blu)}
+.lib-empty{grid-column:1/-1;display:none;flex-direction:column;align-items:center;justify-content:center;padding:50px 24px;text-align:center;gap:10px}
+.lib-empty.on{display:flex}
+.le-ico{width:56px;height:56px;background:var(--surf);border:2px dashed var(--dim);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.le-ico svg{width:24px;height:24px;color:var(--muted)}
+.le-t{font-size:15px;font-weight:600}
+.le-s{font-size:12px;color:var(--muted);max-width:240px;line-height:1.6}
+
+/* ──────────────────────────────────
+   PROJECT DETAIL PAGE
+────────────────────────────────── */
+.proj-detail{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.proj-detail-hd{padding:16px 22px 0;background:var(--white);border-bottom:1px solid var(--rule);flex-shrink:0}
+.proj-back{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;margin-bottom:10px;transition:color .12s}
+.proj-back:hover{color:var(--ink)}
+.proj-title-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.proj-thumb-sm{width:42px;height:28px;border-radius:4px;background:linear-gradient(135deg,#180008,#0a0a0a);flex-shrink:0}
+.proj-title{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.proj-subtitle{font-size:11px;color:var(--muted);margin-left:auto}
+.proj-tabs{display:flex}
+.proj-tab{padding:8px 16px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;transition:all .12s}
+.proj-tab:hover{color:var(--ink)}
+.proj-tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.proj-tab-body{flex:1;overflow-y:auto;padding:20px 22px}
+.proj-tab-body::-webkit-scrollbar{width:3px}
+.proj-tab-body::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+/* Video tab */
+.proj-video-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.proj-vcard{border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;background:var(--white);cursor:pointer;transition:all .13s}
+.proj-vcard:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.proj-vthumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative}
+.proj-vthumb-play{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.proj-vthumb-play svg{width:12px;height:12px;color:white;margin-left:2px}
+.proj-vcard-body{padding:9px 11px}
+.proj-vcard-title{font-size:12px;font-weight:600;margin-bottom:3px}
+.proj-vcard-meta{font-size:10px;color:var(--muted)}
+/* Images tab */
+.proj-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.proj-icard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;background:var(--white);cursor:pointer;transition:all .13s}
+.proj-icard:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.proj-icard-thumb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d1117,#1a2233);padding:8px}
+.proj-icard-body{padding:7px 9px;border-top:1px solid var(--rule)}
+.proj-icard-name{font-size:10px;font-weight:600;color:var(--ink)}
+.proj-icard-meta{font-size:9px;color:var(--muted);margin-top:1px}
+.proj-icard-dl{font-size:9px;color:var(--blu);font-weight:600;margin-top:3px;cursor:pointer}
+/* Posts tab */
+.proj-post-list{display:flex;flex-direction:column;gap:8px}
+.proj-pcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--white);cursor:pointer;transition:all .12s}
+.proj-pcard:hover{box-shadow:var(--sh-xs);border-color:var(--dim)}
+.proj-pthumb{width:40px;height:40px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d1117,#1a2233)}
+.proj-pcap{flex:1;min-width:0}
+.proj-pcap-title{font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-pcap-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.proj-pstatus{flex-shrink:0}
+
+/* ──────────────────────────────────
+   POST QUEUE NAV ( < key point 2/4 > )
+────────────────────────────────── */
+.pq-nav{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--rule);background:var(--white);flex-shrink:0}
+.pq-nav-arr{width:32px;height:32px;border-radius:6px;border:1.5px solid var(--rule);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);transition:all .12s;flex-shrink:0;font-size:18px;font-weight:600}
+.pq-nav-arr:hover:not(:disabled){border-color:var(--ink);background:var(--ink);color:white}
+.pq-nav-arr:disabled{opacity:.2;cursor:default}
+.pq-nav-arr svg{width:15px;height:15px}
+.pq-nav-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pq-nav-label{font-size:12px;font-weight:700;color:var(--ink)}
+.pq-nav-sub{font-size:10px;color:var(--muted)}
+.pq-nav-dots{display:flex;gap:4px;align-items:center}
+.pq-dot{width:6px;height:6px;border-radius:50%;background:var(--rule);transition:all .15s;cursor:pointer}
+.pq-dot.on{background:var(--ink);width:14px;border-radius:3px}
+.pq-dot.done{background:var(--grn)}
+/* Post scheduled status bar */
+.pq-sched-bar{padding:6px 12px;background:var(--grn-a);border-bottom:1px solid rgba(52,199,89,.15);font-size:10px;color:#1a8a3a;font-weight:600;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pq-sched-bar svg{width:11px;height:11px;color:var(--grn)}
+/* Floating < > arrows — overlay on preview */
+.float-nav-wrap{position:relative;flex:1;overflow:hidden;min-height:0;display:flex;flex-direction:column}.float-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:20;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.52);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;transition:all .15s;backdrop-filter:blur(6px)}
+.float-arr:hover:not([disabled]){background:rgba(0,0,0,.82);transform:translateY(-50%) scale(1.08)}
+.float-arr[disabled]{opacity:.15;cursor:default}
+.float-arr svg{width:17px;height:17px}
+.pq-dots-float{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:21}
+.float-arr.prev{left:8px}
+.float-arr.next{right:8px}
+.float-arr.hidden{display:none}
+
+/* IG output mode selection chips */
+.ig-mode-chip{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:8px;border:1.5px solid var(--rule);background:var(--white);cursor:pointer;transition:all .13s;margin-bottom:4px}
+.ig-mode-chip:hover{border-color:var(--red);background:var(--red-a)}
+.ig-mode-chip.sel{border-color:var(--red);background:var(--red-a)}
+.ig-mode-ico{width:28px;height:28px;border-radius:6px;background:var(--surf);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ig-mode-ico svg{width:14px;height:14px;color:var(--muted)}
+.ig-mode-chip.sel .ig-mode-ico{background:var(--red-a)}
+.ig-mode-chip.sel .ig-mode-ico svg{color:var(--red)}
+.ig-mode-title{font-size:12px;font-weight:600;color:var(--ink)}
+.ig-mode-desc{font-size:10px;color:var(--muted);margin-top:1px;line-height:1.5}
+.sc-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.sc-top{background:var(--white);border-bottom:1px solid var(--rule);flex-shrink:0;padding:14px 22px 0}
+.sc-title{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between}
+.sc-tabs{display:flex}
+.sct{padding:8px 14px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;transition:all .12s;white-space:nowrap}
+.sct:hover{color:var(--ink)}
+.sct.on{color:var(--blu);font-weight:700;border-bottom-color:var(--blu)}
+.sc-tools{display:flex;align-items:center;gap:8px;padding:10px 22px;background:var(--white);flex-shrink:0}
+.sc-filter{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--white);border:1px solid var(--rule);border-radius:6px;font-size:12px;color:var(--body);cursor:pointer;min-width:110px}
+.sc-search{flex:1;max-width:260px;display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--rule);border-radius:6px;padding:5px 9px}
+.sc-search input{flex:1;border:none;outline:none;font:inherit;font-size:12px;color:var(--ink);background:none}
+.sc-search input::placeholder{color:var(--muted)}
+.sc-tbl-wrap{flex:1;overflow-y:auto;padding:0 22px 22px}
+.sc-tbl-wrap::-webkit-scrollbar{width:3px}
+.sc-tbl-wrap::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+.sctbl{width:100%;border-collapse:collapse;background:var(--white);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-xs);margin-top:14px}
+.sctbl th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--rule);background:var(--white);white-space:nowrap;cursor:pointer;user-select:none}
+.sctbl th svg{width:11px;height:11px;vertical-align:middle;margin-left:2px;opacity:.5}
+.sctbl tr.srow{border-bottom:1px solid var(--rule);transition:background .1s;cursor:pointer}
+.sctbl tr.srow:last-child{border-bottom:none}
+.sctbl tr.srow:hover{background:#f8f9fc}
+/* Quick preview panel */
+.quick-panel{position:fixed;top:48px;right:0;bottom:0;width:300px;background:var(--white);border-left:1px solid var(--rule);box-shadow:var(--sh-lg);z-index:150;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease}
+.quick-panel.open{transform:translateX(0)}
+.qp-hd{padding:12px 14px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.qp-title{font-size:12px;font-weight:700}
+.qp-close{width:24px;height:24px;border-radius:4px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.qp-close:hover{background:var(--surf)}
+.qp-body{flex:1;overflow-y:auto;padding:12px}
+.qp-thumb{width:100%;aspect-ratio:1.91/1;border-radius:6px;background:linear-gradient(155deg,#0a0810,#12101e);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.qp-cap{font-size:12px;color:var(--body);line-height:1.65;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
+.qp-meta{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.qp-ft{padding:10px 14px;border-top:1px solid var(--rule);flex-shrink:0;display:flex;gap:7px}
+.sctbl td{padding:11px 14px;font-size:12px;color:var(--body);vertical-align:middle}
+.sthumb{width:44px;height:44px;border-radius:6px;background:linear-gradient(135deg,#0d1117,#1a2233);flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative}
+.sthumb-plat{position:absolute;bottom:2px;right:2px;width:15px;height:15px;border-radius:50%;border:1.5px solid white;display:flex;align-items:center;justify-content:center}
+.stitle-cell{display:flex;align-items:center;gap:9px}
+.spost-name{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:1px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spost-meta{font-size:10px;color:var(--muted)}
+.sbadge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:980px;white-space:nowrap}
+.sb-sch{background:var(--amb-a);color:#b45309}
+.sb-pub{background:var(--grn-a);color:#1a8a3a}
+.sb-dft{background:var(--surf);color:var(--muted);border:1px solid var(--rule)}
+.sact-cell{display:flex;align-items:center;gap:5px}
+.sempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:50px 24px;text-align:center;background:var(--white);border-radius:var(--r-lg);margin-top:14px}
+.sempty svg{color:var(--muted);opacity:.15}
+.sempty p{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ──────────────────────────────────
+   UPLOAD
+────────────────────────────────── */
+.upload-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px}
+.dropzone{width:100%;max-width:480px;border:2px dashed var(--dim);border-radius:var(--r-lg);padding:44px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;transition:all .17s;background:var(--white)}
+.dropzone:hover,.dropzone.drag{border-color:var(--red);background:var(--red-a)}
+.dz-ico{width:48px;height:48px;border-radius:50%;background:var(--surf);display:flex;align-items:center;justify-content:center}
+.dz-ico svg{width:22px;height:22px;color:var(--muted)}
+.dz-t{font-size:15px;font-weight:600}
+.dz-s{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+
+/* ──────────────────────────────────
+   EDITOR SHELL
+────────────────────────────────── */
+/* Step bar — heatmap: user scans left→right to know where they are */
+.stepbar{display:flex;align-items:center;height:42px;background:var(--white);border-bottom:1px solid var(--rule);padding:0 14px;flex-shrink:0;overflow-x:auto}
+.stepbar::-webkit-scrollbar{display:none}
+.stp{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;cursor:pointer;flex-shrink:0;transition:all .12s}
+.stp:hover{background:var(--surf)}
+.stp.on{background:var(--red-a)}
+.stp-n{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:var(--muted);transition:all .18s}
+.stp.on .stp-n{background:var(--red);border-color:var(--red);color:white}
+.stp.done .stp-n{background:var(--grn);border-color:var(--grn);color:white}
+.stp-t{font-size:11px;font-weight:600;color:var(--muted)}
+.stp.on .stp-t{color:var(--red)}
+.stp.done .stp-t{color:var(--ink)}
+.stp-s{font-size:9px;color:var(--dim)}
+.stp.on .stp-s{color:rgba(200,16,46,.5)}
+.stp.done .stp-s{color:var(--muted)}
+.sarr{color:var(--dim);font-size:11px;margin:0 1px;transition:color .18s}
+.sarr.lit{color:rgba(200,16,46,.28)}
+/* Mode tabs — top-right of step bar (Z-pattern: eye ends here) */
+.mtabs{display:flex;gap:1px;margin-left:auto;background:var(--surf);border:1px solid var(--rule);border-radius:5px;padding:2px;flex-shrink:0}
+.mt{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .11s;border:none;background:none;font-family:inherit;white-space:nowrap}
+.mt:hover{color:var(--body)}
+.mt.on{background:var(--white);color:var(--ink);font-weight:600;box-shadow:var(--sh-xs)}
+.mt svg{width:11px;height:11px;flex-shrink:0}
+.mt-dot{width:5px;height:5px;border-radius:50%;background:var(--grn);display:none;flex-shrink:0}
+.mt.done .mt-dot{display:block}
+
+/* Editor body — left/right split */
+.ed-body{flex:1;display:flex;overflow:hidden;min-height:0}
+
+/* ── CHAT COLUMN (left — heatmap: secondary attention) ── */
+.chat-col{display:flex;flex-direction:column;background:#f7f7f9;overflow:hidden;min-height:0;flex-shrink:0;width:340px;border-right:1px solid var(--rule)}
+.chat-zlabel{display:flex;align-items:center;gap:6px;padding:6px 11px;border-bottom:1px solid var(--rule);background:var(--white);flex-shrink:0}
+.czl-t{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ai-st{margin-left:auto;display:flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px}
+.ai-st.thinking{background:var(--blu-a);color:var(--blu)}
+.ai-st.working{background:var(--red-a);color:var(--red);animation:pulse 1.4s infinite}
+.ai-st.done{background:var(--grn-a);color:#1a8a3a}
+.ai-st.idle{background:var(--surf);color:var(--muted);border:1px solid var(--rule)}
+.ai-dot{width:4px;height:4px;border-radius:50%;background:currentColor}
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth;min-height:0}
+.msgs::-webkit-scrollbar{width:2px}
+.msgs::-webkit-scrollbar-thumb{background:var(--rule);border-radius:2px}
+.msg{display:flex;gap:6px;animation:fadeUp .16s ease;flex-shrink:0}
+.msg.u{flex-direction:row-reverse}
+.mav{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;margin-top:2px}
+.mav.ai{background:var(--ink);color:white}
+.mav.u{background:var(--red);color:white}
+.mbub{max-width:86%;padding:8px 11px;border-radius:12px;font-size:12px;line-height:1.65}
+.msg.ai .mbub{background:var(--white);border:1px solid var(--rule);border-top-left-radius:3px;box-shadow:var(--sh-xs)}
+.msg.u .mbub{background:var(--red);color:white;border-top-right-radius:3px}
+.mbub strong,.mbub b{font-weight:600}
+/* Chat option chips */
+.mopts{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.mopt{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--white);color:var(--ink);font-size:12px;cursor:pointer;transition:all .11s;text-align:left;font-family:inherit}
+.mopt:hover{border-color:var(--red);color:var(--red);background:var(--red-a)}
+.mopt:disabled{opacity:.35;cursor:default;pointer-events:none}
+.mopt svg{width:13px;height:13px;flex-shrink:0;color:var(--muted)}
+.mopt:hover svg{color:var(--red)}
+/* Typing dots */
+.dots{display:flex;gap:3px;align-items:center}
+.dots span{width:4px;height:4px;border-radius:50%;background:var(--muted);animation:dots 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+/* Chat input */
+.chat-foot{padding:9px 10px;border-top:1px solid var(--rule);background:var(--white);flex-shrink:0}
+.ci-wrap{display:flex;align-items:flex-end;gap:6px;background:var(--surf);border:1.5px solid var(--rule);border-radius:var(--r);padding:6px 9px;transition:all .12s}
+.ci-wrap:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.07)}
+.ci{flex:1;background:none;border:none;outline:none;font:inherit;font-size:12px;resize:none;max-height:72px;overflow-y:auto;line-height:1.5;color:var(--ink)}
+.ci::placeholder{color:var(--muted)}
+.ci-send{width:26px;height:26px;border-radius:50%;background:var(--red);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .11s;box-shadow:var(--sh-r)}
+.ci-send:hover{background:var(--red-h)}
+.ci-send svg{width:10px;height:10px;color:white}
+
+/* Drag handle */
+.dhandle{width:3px;flex-shrink:0;background:var(--rule);cursor:col-resize;transition:background .12s}
+.dhandle:hover,.dhandle.drag{background:var(--blu)}
+
+/* ── OUTPUT COLUMN (right — heatmap: PRIMARY attention zone) ── */
+.out-col{flex:1;display:flex;flex-direction:column;background:var(--white);overflow:hidden;min-height:0}
+.out-label{display:flex;align-items:center;gap:7px;padding:6px 14px;border-bottom:1px solid var(--rule);background:var(--white);flex-shrink:0}
+.out-lt{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.out-pane{display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0}
+.out-pane.on{display:flex}
+
+/* ──────────────────────────────────
+   LF VIDEO PLAYER
+────────────────────────────────── */
+.vframe{margin:12px;border-radius:var(--r);aspect-ratio:16/9;overflow:hidden;cursor:pointer;position:relative;flex-shrink:0;background:#0a0810}
+.vfi{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(155deg,#180008,#0a0a0a)}
+.vspin{width:26px;height:26px;border-radius:50%;border:2px solid rgba(200,16,46,.18);border-top-color:var(--red);animation:spin 1s linear infinite;flex-shrink:0}
+.vspin-l{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:.06em}
+/* Circular progress — centered in video (replaces bottom bar) */
+.vprogbar{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
+.vprogbar.on{display:flex}
+.vprog-ring{position:relative;width:72px;height:72px;flex-shrink:0}
+.vprog-ring svg{transform:rotate(-90deg)}
+.vprog-ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}
+.vprog-ring-fill{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-dasharray:188.5;stroke-dashoffset:188.5;transition:stroke-dashoffset .35s ease}
+.vprog-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:white;font-variant-numeric:tabular-nums}
+.vprog-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.65);letter-spacing:.04em;text-align:center}
+/* Ready player */
+.vp{width:100%;height:100%;display:flex;flex-direction:column;background:linear-gradient(155deg,#180008,#0a0a0a)}
+.vp-scenes{display:flex;gap:3px;padding:7px 7px 0;overflow-x:auto;flex-shrink:0}
+.vp-scenes::-webkit-scrollbar{height:0}
+.vp-sc{flex-shrink:0;width:50px;height:32px;border-radius:3px;border:1.5px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .12s}
+.vp-sc.on{border-color:var(--red)}
+.vp-sc span{font-size:6px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;text-align:center;line-height:1.3;padding:2px}
+.vp-main{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.vplay{width:40px;height:40px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .13s;box-shadow:var(--sh-r)}
+.vplay:hover{transform:scale(1.08);background:var(--red-h)}
+.vplay svg{width:14px;height:14px;color:white;margin-left:2px}
+.vbadge{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.58);border:1px solid rgba(255,255,255,.09);border-radius:3px;padding:2px 6px;font-size:9px;color:rgba(255,255,255,.5)}
+.vtl{padding:5px 8px 7px;flex-shrink:0}
+.vtl-track{position:relative;height:18px;cursor:pointer}
+.vtl-bg{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:7px;position:relative}
+.vtl-fill{height:100%;background:var(--red);border-radius:2px;width:38%;transition:width .1s linear}
+.vtl-head{position:absolute;top:50%;left:38%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:white;transition:left .1s linear}
+.vtl-cut{position:absolute;top:-3px;width:1.5px;height:9px;background:rgba(255,255,255,.2);border-radius:1px}
+.vtl-times{display:flex;justify-content:space-between;margin-top:3px}
+.vtl-t{font-size:8px;color:rgba(255,255,255,.2)}
+/* Actions sticky bottom */
+.vactions{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;border-top:2px solid var(--rule);background:var(--white);box-shadow:0 -4px 12px rgba(0,0,0,.05)}
+.va-hint{font-size:10px;color:var(--muted)}
+.btn-approve{background:var(--red);color:white;width:100%;height:40px;font-size:13px;font-weight:600;border-radius:var(--r);border:none;cursor:pointer;transition:all .13s;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:var(--sh-r);font-family:inherit}
+.btn-approve:hover{background:var(--red-h);transform:translateY(-1px)}
+.btn-approve.approved{background:var(--grn);pointer-events:none;box-shadow:0 4px 14px rgba(52,199,89,.3)}
+.va-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* Done banner */
+.done-bar{margin:0 12px 10px;padding:11px 12px;background:var(--grn-a);border:1px solid rgba(52,199,89,.2);border-radius:var(--r);display:flex;align-items:center;gap:10px;flex-shrink:0;animation:fadeUp .2s ease}
+.done-bar svg{width:16px;height:16px;color:var(--grn);flex-shrink:0}
+.done-t{font-size:12px;font-weight:600;margin-bottom:1px}
+.done-s{font-size:10px;color:var(--body)}
+.done-acts{margin-left:auto;display:flex;gap:5px;flex-shrink:0}
+/* Export panel */
+.expanel{margin:0 12px 10px;background:var(--surf);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;flex-shrink:0}
+.expanel-hd{padding:8px 11px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}
+.expanel-t{font-size:11px;font-weight:600}
+.epgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+.epcard{padding:9px 10px;border:1.5px solid var(--rule);border-radius:5px;cursor:pointer;transition:all .12s;background:var(--white)}
+.epcard:hover{border-color:var(--red)}
+.epcard.sel{border-color:var(--red);background:var(--red-a)}
+.ept{font-size:11px;font-weight:600;margin-bottom:1px}
+.eps{font-size:10px;color:var(--muted);line-height:1.5}
+.eptag{font-size:9px;font-weight:600;margin-top:4px;padding:1px 5px;border-radius:3px;display:inline-block}
+.eta{background:rgba(217,119,6,.1);color:#b45309}
+.etc{background:var(--blu-a);color:var(--blu)}
+.etr{background:var(--surf);color:var(--muted);border:1px solid var(--rule)}
+.epfoot{padding:7px 8px;border-top:1px solid var(--rule);display:flex;gap:6px}
+.edit-note{margin:0 12px 8px;padding:8px 10px;background:var(--blu-a);border:1px solid rgba(0,122,255,.13);border-radius:5px;font-size:11px;color:var(--body);line-height:1.6}
+#otab-exp.locked{opacity:.38;cursor:not-allowed;pointer-events:none}
+
+/* ──────────────────────────────────
+   INFOGRAPHIC PANE
+   All in chat. Right pane = preview only.
+────────────────────────────────── */
+.ig-preview{flex:1;background:var(--surf);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-height:0;position:relative}
+.ig-prev-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);text-align:center;padding:20px}
+.ig-prev-empty svg{opacity:.18}
+.ig-prev-empty p{font-size:11px;line-height:1.6}
+.ig-prev-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:18px}
+/* Mock infographic card */
+.ig-card{background:linear-gradient(135deg,#0d1117,#1a2233);border-radius:10px;overflow:hidden;box-shadow:var(--sh-lg);display:flex;flex-direction:column;animation:igPop .28s cubic-bezier(.34,1.56,.64,1)}
+.ig-card-hd{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ig-card-logo{font-size:8px;font-weight:700;color:var(--red);letter-spacing:.12em;margin-bottom:8px}
+.ig-card-title{font-size:15px;font-weight:700;color:white;line-height:1.3;letter-spacing:-.02em}
+.ig-stats{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ig-stat{background:rgba(255,255,255,.05);border-radius:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.05)}
+.ig-stat-n{font-size:18px;font-weight:700;color:white;line-height:1}
+.ig-stat-n em{color:var(--red);font-style:normal}
+.ig-stat-l{font-size:8px;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.ig-card-ft{padding:7px 12px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.06)}
+.ig-card-tag{font-size:7px;font-weight:700;color:rgba(255,255,255,.22);text-transform:uppercase;letter-spacing:.08em}
+.ig-card-bar{height:2px;width:32px;background:var(--red);border-radius:1px}
+/* Gen done bar */
+.ig-done-bar{padding:10px 14px;border-top:2px solid var(--rule);background:var(--white);display:flex;align-items:center;gap:8px;flex-shrink:0;animation:fadeUp .18s ease;box-shadow:0 -3px 10px rgba(0,0,0,.06)}
+.ig-done-chip{display:inline-flex;align-items:center;gap:5px;background:var(--grn-a);border:1px solid rgba(52,199,89,.25);border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;color:#1a8a3a}
+.ig-done-chip svg{width:9px;height:9px;color:var(--grn)}
+
+/* Key point chips in chat */
+.kp-chip{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;margin-bottom:3px;border-radius:7px;border:1.5px solid var(--rule);background:var(--surf);cursor:pointer;transition:all .13s;user-select:none}
+.kp-chip[data-on="1"]{border-color:var(--grn);background:var(--grn-a)}
+.kp-chkbox{width:15px;height:15px;border-radius:3px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .13s;background:var(--rule)}
+.kp-chip[data-on="1"] .kp-chkbox{background:var(--grn)}
+.kp-chkbox svg{width:8px;height:8px;display:none}
+.kp-chip[data-on="1"] .kp-chkbox svg{display:block}
+.kp-text{font-size:11.5px;line-height:1.5;color:var(--ink);pointer-events:none}
+
+/* ──────────────────────────────────
+   POSTS PANE
+   HEATMAP: image (top-center = highest attention)
+   → caption below → actions at bottom
+────────────────────────────────── */
+.post-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.post-idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);padding:40px}
+.post-idle svg{opacity:.18}
+.post-idle p{font-size:12px;text-align:center;line-height:1.6;max-width:220px}
+/* Platform tabs */
+.ptabs{display:flex;padding:0 14px;border-bottom:1px solid var(--rule);background:var(--white);flex-shrink:0}
+.ptab{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;margin-bottom:-1px}
+.ptab:hover{color:var(--ink)}
+.ptab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.ptab svg{width:14px;height:14px}
+.ptab-sch{font-size:8px;font-weight:700;padding:1px 4px;border-radius:2px;background:var(--amb-a);color:#b45309;margin-left:1px;display:none}
+.ptab.has-sch .ptab-sch{display:inline}
+
+/* Preview area */
+.post-preview{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:14px;gap:10px;background:#eef0f3;min-height:0}
+.post-preview::-webkit-scrollbar{width:3px}
+.post-preview::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+
+/* Notification bell */
+.notif-btn{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer;color:var(--body);transition:background .12s}
+.notif-btn:hover{background:var(--surf)}
+.notif-badge{position:absolute;top:4px;right:4px;width:14px;height:14px;background:var(--red);border-radius:50%;font-size:8px;font-weight:800;color:white;display:flex;align-items:center;justify-content:center;border:1.5px solid white}
+.notif-badge.hidden{display:none}
+.notif-panel{position:absolute;top:44px;right:52px;width:300px;background:var(--white);border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--sh-lg);z-index:200;display:none;flex-direction:column;overflow:hidden}
+.notif-panel.on{display:flex}
+.notif-hd{padding:12px 14px 8px;font-size:12px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--rule)}
+.notif-list{display:flex;flex-direction:column}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;cursor:pointer;transition:background .1s;position:relative}
+.notif-item:hover{background:var(--surf)}
+.notif-item.unread{background:rgba(200,16,46,.03)}
+.notif-thumb{width:36px;height:36px;border-radius:5px;background:linear-gradient(135deg,#180008,#0a0a0a);flex-shrink:0}
+.notif-body{flex:1;min-width:0}
+.notif-title{font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif-msg{font-size:11px;color:var(--body);margin-top:1px}
+.notif-time{font-size:10px;color:var(--muted);margin-top:2px}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;flex-shrink:0;margin-top:4px}
+.notif-ft{padding:9px 14px;font-size:11px;color:var(--blu);border-top:1px solid var(--rule);cursor:pointer;text-align:center;font-weight:500}
+.notif-ft:hover{background:var(--surf)}
+/* nav new button style */
+.nav-new-btn{color:var(--red)!important;font-weight:700}
+.prev-header{width:100%;max-width:400px;display:flex;align-items:center;justify-content:space-between}
+.prev-plat-label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}
+.prev-plat-label span{display:flex;align-items:center;gap:4px}
+/* Desktop / Mobile toggle */
+.view-toggle{display:flex;background:var(--white);border:1px solid var(--rule);border-radius:6px;padding:2px;gap:1px}
+.vt-btn{width:28px;height:24px;border:none;background:none;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .12s}
+.vt-btn:hover{color:var(--body);background:var(--surf)}
+.vt-btn.on{background:var(--ink);color:white}
+.vt-btn svg{width:13px;height:13px}
+
+/* Social card wrapper */
+.social-card{width:100%;max-width:400px;background:white;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.07);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transition:max-width .2s ease}
+/* Mobile view: narrow card + content scales together */
+.post-preview.mobile-view .social-card{max-width:260px;border-radius:12px;box-shadow:0 0 0 8px #1a1a1a,0 0 0 9px #333,0 8px 32px rgba(0,0,0,.35)}
+/* ig-caption also scales */
+.post-preview.mobile-view .ig-caption{max-width:260px}
+.post-preview.mobile-view .ig-cap-row{max-width:260px}
+.post-preview.mobile-view .ig-tags{max-width:260px}
+.post-preview.mobile-view .ig-view-comments{max-width:260px}
+.post-preview.mobile-view .ig-add-comment{max-width:260px}
+.post-preview.mobile-view .ig-likes{max-width:260px}
+.post-preview.mobile-view .ig-chars{max-width:260px}
+
+/* ── FB MOCK (heatmap: caption→image→actions) ── */
+.fb-hd{padding:11px 14px 7px;display:flex;align-items:center;gap:8px}
+.fb-av{width:38px;height:38px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0}
+.fb-name{font-size:13px;font-weight:700;color:#1c1e21}
+.fb-meta{font-size:11px;color:#65676b;margin-top:1px;display:flex;align-items:center;gap:3px}
+.fb-meta svg{width:11px;height:11px}
+/* Editable caption — dashed border is affordance (no text hint needed) */
+.fb-caption{padding:0 14px 8px;font-size:13.5px;color:#1c1e21;line-height:1.7;white-space:pre-wrap;word-break:break-word;outline:none;min-height:16px;max-height:120px;overflow-y:auto;cursor:text;border:1.5px dashed transparent;border-radius:5px;margin:0 4px 4px;transition:border .12s}
+.fb-caption:hover{border-color:rgba(0,122,255,.22)}
+.fb-caption:focus{border-color:var(--blu);border-style:solid;background:rgba(0,122,255,.025)}
+/* Full-bleed image */
+.fb-img{width:100%;aspect-ratio:1.91/1;background:linear-gradient(155deg,#0a0810,#12101e,#0d1117);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.fb-img-logo{font-size:7px;font-weight:700;color:rgba(255,255,255,.2);letter-spacing:.15em;text-transform:uppercase}
+.fb-img-stats{display:flex;gap:20px;align-items:center}
+.fb-img-stat{text-align:center}
+.fb-img-n{font-size:28px;font-weight:800;color:#c8102e;line-height:1}
+.fb-img-l{font-size:7px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.fb-img-div{width:1px;height:36px;background:rgba(255,255,255,.08)}
+/* Reactions */
+.fb-react{padding:5px 14px 3px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e4e6ea}
+.fb-react-l{display:flex;align-items:center;gap:4px;font-size:12px;color:#65676b}
+.fb-react-emojis{display:flex}
+.fb-react-emojis span{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;border:2px solid white}
+.fb-react-emojis span:last-child{margin-left:-4px}
+/* Action bar */
+.fb-actions{display:flex}
+.fb-act{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;font-size:12px;font-weight:600;color:#65676b;cursor:pointer;transition:background .1s;border-radius:4px}
+.fb-act:hover{background:#f0f2f5}
+.fb-act svg{width:16px;height:16px}
+.fb-chars{padding:2px 14px 5px;text-align:right}
+
+/* ── IG MOCK ── */
+.ig-hd{padding:9px 11px;display:flex;align-items:center;gap:8px}
+.ig-av-ring{width:30px;height:30px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);flex-shrink:0}
+.ig-av-inner{width:100%;height:100%;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#262626}
+.ig-uname{font-size:12px;font-weight:700;color:#262626}
+.ig-img{width:100%;aspect-ratio:1/1;background:linear-gradient(155deg,#0a0810,#12101e,#0d1117);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ig-img-logo{font-size:7px;font-weight:700;color:rgba(255,255,255,.2);letter-spacing:.15em;text-transform:uppercase}
+.ig-img-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px}
+.ig-img-cell{background:rgba(255,255,255,.06);border-radius:8px;padding:10px;text-align:center;border:1px solid rgba(255,255,255,.05)}
+.ig-img-n{font-size:24px;font-weight:800;color:#c8102e;line-height:1}
+.ig-img-l{font-size:7px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.ig-acts{padding:8px 11px 5px;display:flex;align-items:center;gap:12px}
+.ig-acts svg{width:22px;height:22px;cursor:pointer;color:#262626}
+.ig-likes{padding:0 11px 3px;font-size:12px;font-weight:700;color:#262626}
+.ig-cap-row{padding:0 11px 2px;font-size:12px;color:#262626;line-height:1.65}
+.ig-cap-username{font-weight:700;margin-right:4px}
+.ig-caption{display:block;width:100%;outline:none;border:1.5px dashed transparent;border-radius:3px;transition:border .12s;cursor:text;padding:2px 3px;margin-top:2px;font-size:12px;color:#262626;line-height:1.65;white-space:pre-wrap;word-break:break-word;min-height:18px}
+.ig-caption:hover{border-color:rgba(0,122,255,.22)}
+.ig-caption:focus{border-color:var(--blu);border-style:solid;background:rgba(0,122,255,.025);outline:none}
+.ig-cap-row strong{font-weight:700}
+.ig-caption{outline:none;border:1.5px dashed transparent;border-radius:3px;transition:border .12s;cursor:text;padding:1px 3px}
+.ig-caption:hover{border-color:rgba(0,122,255,.22)}
+.ig-caption:focus{border-color:var(--blu);border-style:solid;background:rgba(0,122,255,.025)}
+.ig-tags{display:block;padding:0 11px 4px;font-size:12px;color:#003569;outline:none;border:1.5px dashed transparent;border-radius:3px;transition:border .12s;cursor:text;margin:0 0 0 0;padding:0 11px 4px}
+.ig-tags:hover{border-color:rgba(0,51,105,.22)}
+.ig-tags:focus{border-color:var(--blu);border-style:solid;background:rgba(0,122,255,.025);outline:none}
+.ig-more{padding:0 11px 4px;font-size:11px;color:#8e8e8e}
+.ig-add-comment{padding:0 11px 10px;display:flex;align-items:center;gap:7px;border-top:1px solid #efefef;padding-top:8px;margin-top:2px}
+.ig-add-comment-av{width:22px;height:22px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:white;flex-shrink:0}
+.ig-add-comment-in{flex:1;font-size:12px;color:#8e8e8e;border:1px solid #dbdbdb;border-radius:18px;padding:4px 11px}
+.ig-chars{padding:1px 11px 6px;text-align:right}
+
+/* Post char count */
+.char-count{font-size:10px;color:var(--muted)}
+.char-count.warn{color:var(--amb)}
+.char-count.over{color:var(--red);font-weight:600}
+
+/* Post action bar — bottom, sticky (heatmap: CTA at bottom = decision point) */
+.post-actbar{padding:9px 14px;border-top:1px solid var(--rule);background:var(--white);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.post-status{font-size:10px;font-weight:600;padding:2px 7px;border-radius:980px}
+.ps-ready{background:var(--grn-a);color:#1a8a3a}
+.ps-sched{background:var(--amb-a);color:#b45309}
+.phase-done{padding:9px 14px;background:var(--grn-a);border-top:1px solid rgba(52,199,89,.18);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.phase-done svg{width:15px;height:15px;color:var(--grn);flex-shrink:0}
+.pd-t{font-size:12px;font-weight:600}
+.pd-s{font-size:10px;color:var(--body)}
+/* [contenteditable] placeholder */
+[contenteditable][data-placeholder]:empty::before{content:attr(data-placeholder);color:var(--dim);pointer-events:none;font-style:italic}
+
+/* ──────────────────────────────────
+   SCHEDULE MODAL
+────────────────────────────────── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:400;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-ov.gone{display:none!important}
+.modal{background:var(--white);border-radius:var(--r-lg);box-shadow:var(--sh-lg);width:360px;overflow:hidden;animation:igPop .17s cubic-bezier(.34,1.56,.64,1)}
+.modal-hd{padding:14px 18px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:700}
+.modal-close{width:26px;height:26px;border-radius:50%;background:var(--surf);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--rule)}
+.modal-close svg{width:11px;height:11px}
+.modal-body{padding:18px}
+.mf{margin-bottom:14px}
+.mf:last-child{margin-bottom:0}
+.mf-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.mf-input{width:100%;background:var(--surf);border:1.5px solid var(--rule);border-radius:6px;padding:7px 10px;font:inherit;font-size:12px;color:var(--ink);outline:none;transition:border-color .12s}
+.mf-input:focus{border-color:var(--red);background:var(--white)}
+.mf-select{width:100%;background:var(--surf);border:1.5px solid var(--rule);border-radius:6px;padding:7px 10px;font:inherit;font-size:12px;color:var(--ink);outline:none;appearance:none;cursor:pointer;transition:border-color .12s}
+.mf-select:focus{border-color:var(--red)}
+.mf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mf-preview{background:var(--surf);border-radius:6px;padding:9px 11px;font-size:11px;color:var(--body);line-height:1.5;display:flex;align-items:center;gap:7px}
+.mf-preview svg{flex-shrink:0;color:var(--amb)}
+.modal-ft{padding:12px 18px;border-top:1px solid var(--rule);display:flex;gap:7px;justify-content:flex-end}
+
+/* Toast */
+.toast{position:fixed;bottom:14px;right:14px;background:var(--ink);border-radius:var(--r);padding:8px 12px;font-size:11.5px;color:white;display:flex;align-items:center;gap:6px;z-index:9999;box-shadow:var(--sh-lg);animation:fadeUp .17s ease;max-width:260px;font-family:inherit}
+</style>
+</head>
+<body>
+
+<!-- MOBILE WALL -->
+<div class="mwall">
+  <div class="mwall-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+  <div style="font-size:18px;font-weight:700">Desktop only</div>
+  <div style="font-size:13px;color:var(--muted);line-height:1.65;max-width:260px">CrownMercado works best on a laptop or desktop screen.</div>
+</div>
+
+<!-- SCHEDULE MODAL -->
+<div class="modal-ov gone" id="sched-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-title">Schedule post</div>
+      <button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="mf-preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="modal-preview-text">Scheduling post</span></div>
+      <div style="height:14px"></div>
+      <div class="mf"><div class="mf-label">Date</div><input type="date" class="mf-input" id="sched-date"/></div>
+      <div class="mf mf-row">
+        <div><div class="mf-label">Time</div><input type="time" class="mf-input" id="sched-time" value="09:00"/></div>
+        <div><div class="mf-label">Timezone</div>
+          <div style="position:relative">
+            <select class="mf-select" id="sched-tz">
+              <option>UTC+7 (Hanoi)</option><option>UTC+8 (Singapore)</option><option>UTC+0 (London)</option><option>UTC-5 (New York)</option><option>UTC-8 (Los Angeles)</option>
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px;position:absolute;right:9px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-g btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="confirmSchedule()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Confirm Schedule</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo"><div class="logo-mark"></div>Crown<em>Mercado</em></div>
+  <div class="tb-search" id="tb-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;color:var(--muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="search-inp" type="text" placeholder="Search projects…" oninput="searchProjects(this.value)" onkeydown="if(event.key==='Escape')clearSearch()"/>
+    <span class="tb-cnt" id="search-cnt"></span>
+    <button class="tb-clr" id="search-clr" onclick="clearSearch()" title="Clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="tb-r">
+    <!-- Notification bell -->
+    <div class="notif-btn" id="notif-btn" onclick="toggleNotif(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-badge" id="notif-badge">2</span>
+    </div>
+    <div class="notif-panel" id="notif-panel">
+      <div class="notif-hd">Notifications</div>
+      <div class="notif-list" id="notif-list">
+        <div class="notif-item unread">
+          <div class="notif-thumb"></div>
+          <div class="notif-body">
+            <div class="notif-title">brand_launch_v2 · Facebook</div>
+            <div class="notif-msg">Post published on Facebook</div>
+            <div class="notif-time">2 hours ago</div>
+          </div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-thumb" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#f77737)"></div>
+          <div class="notif-body">
+            <div class="notif-title">brand_launch_v2 · Instagram</div>
+            <div class="notif-msg">Post published on Instagram</div>
+            <div class="notif-time">2 hours ago</div>
+          </div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-thumb" style="background:linear-gradient(135deg,#0a1628,#1a2d50)"></div>
+          <div class="notif-body">
+            <div class="notif-title">q2_campaign · Facebook</div>
+            <div class="notif-msg">Post published on Facebook</div>
+            <div class="notif-time">Yesterday</div>
+          </div>
+        </div>
+      </div>
+      <div class="notif-ft" onclick="showView('scheduled');closeNotif()">View all in Content Planner →</div>
+    </div>
+    <div class="u-pill" onclick="toggleDD(event)">
+      <div class="u-av">CM</div>
+      <span class="u-name">CrownMercado</span>
+    </div>
+    <div class="u-dd" id="u-dd">
+      <div class="dd-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account settings</div>
+      <div class="dd-row" onclick="showView('scheduled')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Scheduled posts</div>
+      <div class="dd-sep"></div>
+      <div class="dd-row danger" onclick="toast('Signed out')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out</div>
+    </div>
+    <span class="pro-badge">PRO</span>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="nav on" id="nav-lib" onclick="showView('library')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    Library
+  </div>
+  <div class="nav" id="nav-sch" onclick="showView('scheduled')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Scheduled<span class="nav-badge" id="nav-sch-n">3</span>
+  </div>
+  <div class="ndiv"></div>
+  <div class="nav nav-new-btn" id="nav-new" onclick="showView('upload')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Video
+  </div>
+  <div class="credit-box">
+    <div style="background:var(--surf);border:1px solid var(--rule);border-radius:7px;padding:9px">
+      <div class="credit-row"><span class="credit-label">AI Credits</span><span class="credit-val" id="cr-val">7 / 20</span></div>
+      <div class="bar"><div class="bar-fill" id="cr-fill" style="width:35%"></div></div>
+      <div style="font-size:10px;color:var(--muted)">Resets Jun 1 · <span style="color:var(--blu);cursor:pointer">Upgrade</span></div>
+    </div>
+    <div style="height:6px"></div>
+    <div class="storage-row"><span>Storage</span><span>4.2 / 10 GB</span></div>
+    <div class="bar" style="margin-top:4px"><div class="bar-fill" style="width:42%"></div></div>
+  </div>
+</aside>
+
+<main class="content">
+
+<!-- ═══ LIBRARY ═══ -->
+<div class="view on" id="view-library">
+  <div class="lib-header">
+    <div><div class="lib-ht">Content Library</div><div class="lib-hs">Phase 1 · Long Form · Infographic · FB/IG Posts</div></div>
+    <div style="display:flex;gap:7px">
+      <button class="btn btn-g btn-sm" onclick="toast('Sorted by newest')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>Newest
+      </button>
+      <button class="btn btn-p" onclick="showView('upload')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New
+      </button>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat all sel" id="stat-all" onclick="filterLib('all')"><div class="stat-n">6</div><div class="stat-l">Total</div></div>
+    <div class="stat done" id="stat-done" onclick="filterLib('done')"><div class="stat-n">4</div><div class="stat-l">Approved</div></div>
+    <div class="stat prog" id="stat-prog" onclick="filterLib('prog')"><div class="stat-n">2</div><div class="stat-l">In Progress</div></div>
+  </div>
+  <div class="pgrid" id="pgrid">
+    <div class="lib-empty" id="lib-empty"><div class="le-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="le-t">No projects here</div><div class="le-s">Try a different filter or upload your first video.</div><button class="btn btn-p" style="margin-top:4px" onclick="showView('upload')">Upload footage</button></div>
+    <div class="pcard pnew" onclick="showView('upload')">
+      <div class="pnew-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+      <div class="pnew-l">Upload new video</div>
+    </div>
+    <div class="pcard active" data-st="prog" onclick="openProject()">
+      <div class="pthumb" style="background:linear-gradient(135deg,#180008,#0a0a0a)"><div class="pthumb-ov"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="pstat ps-edit">Editing</div></div>
+      <div class="pbody"><div class="pname">product_demo_raw.mp4</div><div class="pmeta">Long Form · Today</div><div class="pouts"><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Long Form</span><span class="pout nd">Infographic</span><span class="pout nd">Posts</span></div></div>
+    </div>
+    <div class="pcard" data-st="done" onclick="toast('Opening…')">
+      <div class="pthumb" style="background:linear-gradient(135deg,#0a1628,#1a2d50)"><div class="pthumb-ov"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="pstat ps-done">Done</div></div>
+      <div class="pbody"><div class="pname">brand_launch_v2.mp4</div><div class="pmeta">Full suite · Yesterday</div><div class="pouts"><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Long Form</span><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Infographic</span><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Posts</span></div></div>
+    </div>
+    <div class="pcard" data-st="done" onclick="toast('Opening…')">
+      <div class="pthumb" style="background:linear-gradient(135deg,#1a2e1a,#2d4e2d)"><div class="pthumb-ov"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="pstat ps-done">Done</div></div>
+      <div class="pbody"><div class="pname">q2_campaign.mov</div><div class="pmeta">Long Form + IG · May 12</div><div class="pouts"><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Long Form</span><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Infographic</span><span class="pout nd">Posts</span></div></div>
+    </div>
+    <div class="pcard" data-st="prog" onclick="toast('Opening…')">
+      <div class="pthumb" style="background:linear-gradient(135deg,#2e1a1a,#4e2d2d)"><div class="pthumb-ov"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="pstat ps-rev">Review</div></div>
+      <div class="pbody"><div class="pname">product_tour_may.mp4</div><div class="pmeta">Long Form · May 11</div><div class="pouts"><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Long Form</span><span class="pout nd">Infographic</span><span class="pout nd">Posts</span></div></div>
+    </div>
+    <div class="pcard" data-st="done" onclick="toast('Opening…')">
+      <div class="pthumb" style="background:linear-gradient(135deg,#1a1a2e,#2d2d4e)"><div class="pthumb-ov"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="pstat ps-done">Done</div></div>
+      <div class="pbody"><div class="pname">ceo_interview.mp4</div><div class="pmeta">Full suite · May 8</div><div class="pouts"><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Long Form</span><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Infographic</span><span class="pout ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Posts</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROJECT DETAIL ═══ -->
+<div class="view" id="view-project">
+  <div class="proj-detail">
+    <div class="proj-detail-hd">
+      <div class="proj-back" onclick="showView('library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><polyline points="15 18 9 12 15 6"/></svg>
+        Library
+      </div>
+      <div class="proj-title-row">
+        <div class="proj-thumb-sm" id="proj-thumb-sm"></div>
+        <div>
+          <div class="proj-title" id="proj-title">project_demo_raw.mp4</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:1px" id="proj-meta">Long Form · Infographic · Posts · Today</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn btn-g btn-sm" onclick="openInEditor()">Open in Editor →</button>
+        </div>
+      </div>
+      <div class="proj-tabs">
+        <div class="proj-tab on" id="ptab-video" onclick="switchProjTab('video')">Video</div>
+        <div class="proj-tab" id="ptab-images" onclick="switchProjTab('images')">Images <span id="ptab-img-count" style="font-size:9px;background:var(--surf);border:1px solid var(--rule);border-radius:8px;padding:0 5px;margin-left:2px;color:var(--muted)">2</span></div>
+        <div class="proj-tab" id="ptab-posts" onclick="switchProjTab('posts')">Posts <span id="ptab-posts-count" style="font-size:9px;background:var(--surf);border:1px solid var(--rule);border-radius:8px;padding:0 5px;margin-left:2px;color:var(--muted)">3</span></div>
+      </div>
+    </div>
+
+    <!-- VIDEO TAB -->
+    <div class="proj-tab-body" id="proj-body-video">
+      <div class="proj-video-row">
+        <div class="proj-vcard">
+          <div class="proj-vthumb" style="background:linear-gradient(135deg,#180008,#0a0a0a)">
+            <div class="proj-vthumb-play"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div>
+          </div>
+          <div class="proj-vcard-body">
+            <div class="proj-vcard-title">Original footage</div>
+            <div class="proj-vcard-meta">product_demo_raw.mp4 · 2:34 · 1080p · 340 MB</div>
+          </div>
+        </div>
+        <div class="proj-vcard">
+          <div class="proj-vthumb" style="background:linear-gradient(155deg,#180008,#0a0a0a)">
+            <div class="proj-vthumb-play"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div>
+            <div style="position:absolute;top:7px;right:7px;background:rgba(52,199,89,.9);border-radius:3px;font-size:9px;font-weight:700;color:white;padding:2px 6px">Approved</div>
+          </div>
+          <div class="proj-vcard-body">
+            <div class="proj-vcard-title">AI Edit — v1</div>
+            <div class="proj-vcard-meta">1:56 · 12 cuts · 4 B-roll · Professional style</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMAGES TAB -->
+    <div class="proj-tab-body gone" id="proj-body-images">
+      <div class="proj-img-grid" id="proj-img-grid">
+        <div class="proj-icard">
+          <div class="proj-icard-thumb">
+            <div class="ig-card" style="width:110px;height:110px;pointer-events:none;transform:scale(.85)">
+              <div class="ig-card-hd" style="padding:8px 10px"><div class="ig-card-logo">CROWNMERCADO</div><div class="ig-card-title" style="font-size:10px">AI-Powered Video</div></div>
+              <div class="ig-stats" style="padding:5px 7px;gap:4px"><div class="ig-stat"><div class="ig-stat-n" style="font-size:12px"><em>80%</em></div><div class="ig-stat-l">Faster</div></div><div class="ig-stat"><div class="ig-stat-n" style="font-size:12px"><em>340%</em></div><div class="ig-stat-l">Content</div></div></div>
+            </div>
+          </div>
+          <div class="proj-icard-body">
+            <div class="proj-icard-name">Summary — Square</div>
+            <div class="proj-icard-meta">1080×1080 · All key points</div>
+            <div class="proj-icard-dl" onclick="toast('Downloading…')">↓ Download</div>
+          </div>
+        </div>
+        <div class="proj-icard">
+          <div class="proj-icard-thumb">
+            <div class="ig-card" style="width:85px;height:110px;pointer-events:none">
+              <div class="ig-card-hd" style="padding:7px 9px"><div class="ig-card-logo">CROWNMERCADO</div><div class="ig-card-title" style="font-size:9px">340% more content</div></div>
+              <div class="ig-stats" style="padding:4px 6px;gap:3px"><div class="ig-stat"><div class="ig-stat-n" style="font-size:11px"><em>340%</em></div><div class="ig-stat-l">Output</div></div></div>
+            </div>
+          </div>
+          <div class="proj-icard-body">
+            <div class="proj-icard-name">Key point 2 — Portrait</div>
+            <div class="proj-icard-meta">1080×1350 · Content output</div>
+            <div class="proj-icard-dl" onclick="toast('Downloading…')">↓ Download</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSTS TAB -->
+    <div class="proj-tab-body gone" id="proj-body-posts">
+      <div class="proj-post-list">
+        <div class="proj-pcard">
+          <div class="proj-pthumb" style="background:linear-gradient(135deg,#0a1628,#1877F2)">
+            <svg viewBox="0 0 24 24" fill="white" style="width:16px;height:16px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </div>
+          <div class="proj-pcap">
+            <div class="proj-pcap-title">Summary — Facebook</div>
+            <div class="proj-pcap-meta">Scheduled · May 19 · 9:00 AM</div>
+          </div>
+          <div class="proj-pstatus"><span class="sbadge sb-sch">Scheduled</span></div>
+        </div>
+        <div class="proj-pcard">
+          <div class="proj-pthumb" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#f77737)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:14px;height:14px"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>
+          </div>
+          <div class="proj-pcap">
+            <div class="proj-pcap-title">Key point 2 — Instagram</div>
+            <div class="proj-pcap-meta">Scheduled · May 20 · 10:00 AM</div>
+          </div>
+          <div class="proj-pstatus"><span class="sbadge sb-sch">Scheduled</span></div>
+        </div>
+        <div class="proj-pcard">
+          <div class="proj-pthumb" style="background:linear-gradient(135deg,#0a1628,#1877F2)">
+            <svg viewBox="0 0 24 24" fill="white" style="width:16px;height:16px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </div>
+          <div class="proj-pcap">
+            <div class="proj-pcap-title">Key point 3 — Facebook</div>
+            <div class="proj-pcap-meta">Draft — not scheduled yet</div>
+          </div>
+          <div class="proj-pstatus"><span class="sbadge sb-dft">Draft</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCHEDULED ═══ -->
+<div class="view" id="view-scheduled">
+  <div class="sc-wrap">
+    <div class="sc-top">
+      <div class="sc-title">Content Planner <button class="btn btn-g btn-sm" onclick="showView('library')" style="font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><polyline points="15 18 9 12 15 6"/></svg>Library</button></div>
+      <div class="sc-tabs">
+        <div class="sct" onclick="setSchedTab('pub')">Published</div>
+        <div class="sct on" id="sct-sch" onclick="setSchedTab('sch')">Scheduled <span id="sch-badge" style="background:var(--blu);color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:3px">3</span></div>
+        <div class="sct" onclick="setSchedTab('dft')">Drafts</div>
+        <div class="sct" onclick="setSchedTab('exp')">Expired</div>
+      </div>
+    </div>
+    <div class="sc-tools">
+      <div class="sc-filter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;color:var(--muted)"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filter
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--muted);margin-left:auto"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="sc-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;color:var(--muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search by ID or caption"/>
+      </div>
+    </div>
+    <div class="sc-tbl-wrap"><div id="sc-body"></div></div>
+  </div>
+</div>
+
+<!-- ═══ UPLOAD ═══ -->
+<div class="view" id="view-upload">
+  <div class="upload-c">
+    <div class="dropzone" onclick="startProject()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');startProject()">
+      <div class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:22px;height:22px;color:var(--muted)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+      <div class="dz-t">Drop your video here</div>
+      <div class="dz-s">MP4, MOV, AVI · Up to 4 GB<br>or click to browse files</div>
+      <button class="btn btn-p" onclick="event.stopPropagation();startProject()">Upload footage</button>
+    </div>
+    <button class="btn btn-g" onclick="showView('library')">← Back to Library</button>
+  </div>
+</div>
+
+<!-- ═══ EDITOR ═══ -->
+<div class="view" id="view-editor">
+  <!-- Step bar — F-pattern: user reads left→right to track progress -->
+  <div class="stepbar">
+    <div class="stp done" id="stp-up"><div class="stp-n" id="sn-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:8px;height:8px"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="stp-t">Upload</div><div class="stp-s">product_demo_raw</div></div></div>
+    <div class="sarr" id="sarr1">›</div>
+    <div class="stp on" id="stp-lf" onclick="switchMode('lf')"><div class="stp-n" id="sn-lf">1</div><div><div class="stp-t">Long Form</div><div class="stp-s" id="ss-lf">In progress</div></div></div>
+    <div class="sarr" id="sarr2">›</div>
+    <div class="stp" id="stp-ig" onclick="switchMode('ig')"><div class="stp-n" id="sn-ig">2</div><div><div class="stp-t">Infographic</div><div class="stp-s" id="ss-ig">From video</div></div></div>
+    <div class="sarr" id="sarr3">›</div>
+    <div class="stp" id="stp-post" onclick="switchMode('post')"><div class="stp-n" id="sn-post">3</div><div><div class="stp-t">FB/IG Posts</div><div class="stp-s" id="ss-post">Caption + image</div></div></div>
+    <!-- Mode tabs — Z-pattern end: eye naturally lands here last -->
+    <div class="mtabs">
+      <button class="mt on" id="mt-lf" onclick="switchMode('lf')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span class="mt-dot"></span>Long Form
+      </button>
+      <button class="mt" id="mt-ig" onclick="switchMode('ig')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <span class="mt-dot"></span>Infographic
+      </button>
+      <button class="mt" id="mt-post" onclick="switchMode('post')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        <span class="mt-dot"></span>Posts
+      </button>
+    </div>
+  </div>
+
+  <!-- Editor body: left=chat, right=output -->
+  <div class="ed-body">
+    <!-- CHAT (secondary zone — heatmap left) -->
+    <div class="chat-col" id="chat-col">
+      <div class="chat-zlabel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:12px;height:12px;color:var(--muted)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="czl-t">Tell AI what you want</span>
+        <div class="ai-st idle" id="ai-st"><div class="ai-dot"></div><span id="ai-st-t">Ready</span></div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="chat-foot">
+        <div class="ci-wrap">
+          <textarea class="ci" id="ci" rows="1" placeholder="Type here, or pick an option above…" onkeydown="ciKey(event)" oninput="ciR(this)"></textarea>
+          <button class="ci-send" onclick="ciSend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="dhandle" id="dhandle"></div>
+
+    <!-- OUTPUT (primary zone — heatmap right, highest attention) -->
+    <div class="out-col">
+      <div class="out-label">
+        <svg id="out-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:12px;height:12px;color:var(--muted)"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span class="out-lt" id="out-lt">Long Form Video</span>
+        <div id="lf-tabs" style="display:flex;gap:0;margin-left:auto;background:var(--surf);border:1px solid var(--rule);border-radius:5px;padding:2px">
+          <button class="mt on" id="otab-prev" onclick="switchLFTab('preview')" style="padding:2px 9px;font-size:10px">Preview</button>
+          <button class="mt locked" id="otab-exp" onclick="switchLFTab('export')" style="padding:2px 9px;font-size:10px" title="Approve first to export">Export</button>
+        </div>
+      </div>
+
+      <!-- ── LF PREVIEW ── -->
+      <div class="out-pane on" id="pane-lf-prev">
+        <div style="flex:1;overflow-y:auto;min-height:0">
+          <div class="vframe">
+            <div class="vfi" id="vfi">
+              <div class="vspin"></div>
+              <div class="vspin-l">ANALYSING VIDEO…</div>
+            </div>
+            <div class="vprogbar" id="vprogbar">
+              <div class="vprog-ring">
+                <svg width="72" height="72" viewBox="0 0 72 72">
+                  <circle class="vprog-ring-bg" cx="36" cy="36" r="30"/>
+                  <circle class="vprog-ring-fill" id="vfill" cx="36" cy="36" r="30"/>
+                </svg>
+                <div class="vprog-pct" id="vprog-pct">0%</div>
+              </div>
+              <div class="vprog-label" id="vprog-label">Analysing…</div>
+            </div>
+          </div>
+          <div class="edit-note gone" id="edit-note"><strong>Download to Edit</strong> — AI packages all clips + XML timeline. Open in Premiere or CapCut to fine-tune.</div>
+          <div class="expanel gone" id="expanel">
+            <div class="expanel-hd"><div class="expanel-t">Choose export format</div><button class="btn btn-g btn-xs" onclick="hideExport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:9px;height:9px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            <div class="epgrid"><div class="epcard sel" onclick="selEp(this)"><div class="ept">Adobe Premiere</div><div class="eps">FCP XML + all clips</div><div class="eptag eta">FCP XML</div></div><div class="epcard" onclick="selEp(this)"><div class="ept">CapCut Package</div><div class="eps">Scene folders</div><div class="eptag etc">Folders</div></div><div class="epcard" onclick="selEp(this)"><div class="ept">MP4 Final</div><div class="eps">Upload anywhere</div><div class="eptag etr">1080p</div></div><div class="epcard" onclick="selEp(this)"><div class="ept">Raw Package</div><div class="eps">All assets</div><div class="eptag etr">All</div></div></div>
+            <div class="epfoot"><button class="btn btn-p" style="flex:1;border-radius:7px" onclick="doDownload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download Package</button><button class="btn btn-g btn-sm" onclick="hideExport()">Cancel</button></div>
+          </div>
+          <div class="done-bar gone" id="lf-done">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><div class="done-t">Saved to library</div><div class="done-s">Create an infographic from this video to continue.</div></div>
+          </div>
+        </div>
+        <div class="vactions gone" id="vactions">
+          <div class="va-hint">Review the edit above — approve or request changes</div>
+          <button class="btn-approve" id="approve-btn" onclick="doApprove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><path d="M20 6L9 17l-5-5"/></svg>Approve — save to library</button>
+          <div class="va-row">
+            <button class="btn btn-g btn-sm" onclick="document.getElementById('ci').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Request changes</button>
+            <button class="btn btn-ink btn-sm" onclick="showDlEdit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download to Edit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LF EXPORT ── -->
+      <div class="out-pane" id="pane-lf-exp">
+        <div style="padding:12px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;flex:1">
+          <p style="font-size:12px;color:var(--body);line-height:1.65"><strong>Download to Edit</strong> — AI packages all clips + XML cut list. One download, open in your editor.</p>
+          <div class="epgrid" style="padding:0"><div class="epcard sel" onclick="selEp(this)"><div class="ept">Adobe Premiere</div><div class="eps">FCP XML + clips</div><div class="eptag eta">FCP XML</div></div><div class="epcard" onclick="selEp(this)"><div class="ept">CapCut Package</div><div class="eps">Scene folders</div><div class="eptag etc">Folders</div></div><div class="epcard" onclick="selEp(this)"><div class="ept">MP4 Final</div><div class="eps">Upload anywhere</div><div class="eptag etr">1080p</div></div><div class="epcard" onclick="selEp(this)"><div class="ept">Raw Package</div><div class="eps">All assets</div><div class="eptag etr">All</div></div></div>
+          <button class="btn-approve" onclick="doDownload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download Package</button>
+        </div>
+      </div>
+
+      <!-- ── INFOGRAPHIC — preview only, all decisions in chat ── -->
+      <div class="out-pane" id="pane-ig">
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0">
+          <!-- Float nav for multiple infographics -->
+          <div class="float-nav-wrap" id="ig-preview-wrap">
+            <button class="float-arr prev hidden" id="ig-float-prev" onclick="igNavigate(-1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="float-arr next hidden" id="ig-float-next" onclick="igNavigate(1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          <div class="ig-preview" id="ig-preview">
+            <div class="ig-prev-empty" id="ig-prev-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              <p>Your infographic appears here<br>after generating</p>
+            </div>
+            <div class="ig-prev-content gone" id="ig-prev-content"></div>
+          </div>
+          </div><!-- /ig-preview-wrap -->
+        </div>
+        <div class="ig-done-bar gone" id="ig-done-bar">
+          <div id="ig-chips" style="display:flex;gap:6px;flex:1;flex-wrap:wrap"></div>
+        </div>
+        <div class="done-bar gone" id="ig-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div><div class="done-t">Infographic saved</div><div class="done-s">Ready to create posts with this image.</div></div><button class="btn btn-p btn-sm" style="margin-left:auto;flex-shrink:0" onclick="switchMode('post')">Create Posts →</button></div>
+      </div>
+
+      <!-- ── POSTS — inline edit in social preview ── -->
+      <div class="out-pane" id="pane-post">
+        <div class="post-wrap">
+          <div class="post-idle" id="post-idle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:38px;height:38px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            <p>Select your tone in the chat →<br>Posts appear here to preview and edit.</p>
+          </div>
+
+          <div id="post-ready" style="display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0">
+            <!-- Post queue label + dots (no arrows — use float arrows on preview) -->
+            <!-- Scheduled status bar -->
+            <div class="pq-sched-bar gone" id="pq-sched-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              <span id="pq-sched-txt">Scheduled · Facebook & Instagram · May 20 · 9:00 AM</span>
+            </div>
+            <!-- Platform tabs -->
+            <div class="ptabs">
+              <div class="ptab on" id="ptab-fb" onclick="switchPlatform('fb')">
+                <svg viewBox="0 0 24 24" fill="#1877F2" style="width:14px;height:14px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                Facebook<span class="ptab-sch" id="ptab-fb-sch">Scheduled</span>
+              </div>
+              <div class="ptab" id="ptab-ig" onclick="switchPlatform('ig')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="url(#igg)" stroke-width="2" style="width:14px;height:14px">
+                  <defs><linearGradient id="igg" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs>
+                  <rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                </svg>
+                Instagram<span class="ptab-sch" id="ptab-ig-sch">Scheduled</span>
+              </div>
+            </div>
+
+            <!-- Floating prev/next arrows + dots over preview -->
+            <div class="float-nav-wrap" id="post-preview-wrap">
+              <button class="float-arr prev hidden" id="post-float-prev" onclick="pqNavigate(-1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div class="pq-dots-float gone" id="pq-dots"></div>
+              <button class="float-arr next hidden" id="post-float-next" onclick="pqNavigate(1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            <!-- Preview — heatmap: image first (top), caption second, actions last (bottom) -->
+            <div class="post-preview" id="post-preview">
+              <!-- Preview header: platform label + desktop/mobile toggle -->
+              <div class="prev-header">
+                <div class="prev-plat-label">
+                  <span id="prev-label-ico"><svg viewBox="0 0 24 24" fill="#1877F2" style="width:13px;height:13px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                  <span id="prev-label-txt">Facebook Feed</span>
+                </div>
+                <div class="view-toggle">
+                  <button class="vt-btn on" id="vt-desktop" onclick="setViewMode('desktop')" title="Desktop preview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  </button>
+                  <button class="vt-btn" id="vt-mobile" onclick="setViewMode('mobile')" title="Mobile preview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- FB preview card -->
+              <div class="social-card" id="prev-fb">
+                <div class="fb-hd">
+                  <div class="fb-av">CM</div>
+                  <div style="flex:1">
+                    <div class="fb-name">CrownMercado</div>
+                    <div class="fb-meta">
+                      <span>Just now</span><span>·</span>
+                      <svg viewBox="0 0 16 16" fill="#65676b" style="width:11px;height:11px"><circle cx="8" cy="8" r="7"/></svg>
+                    </div>
+                  </div>
+                  <svg viewBox="0 0 24 24" fill="#65676b" style="width:18px;height:18px"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                </div>
+                <!-- Caption — editable, dashed border = visual affordance -->
+                <div class="fb-caption" id="fb-cap" contenteditable="true" oninput="onCaptionInput('fb')" spellcheck="false" data-placeholder="Click to edit Facebook caption…"></div>
+                <!-- Full-bleed infographic image -->
+                <div class="fb-img">
+                  <div class="fb-img-logo">CrownMercado</div>
+                  <div class="fb-img-stats">
+                    <div class="fb-img-stat"><div class="fb-img-n">80%</div><div class="fb-img-l">Faster</div></div>
+                    <div class="fb-img-div"></div>
+                    <div class="fb-img-stat"><div class="fb-img-n">340%</div><div class="fb-img-l">Content</div></div>
+                    <div class="fb-img-div"></div>
+                    <div class="fb-img-stat"><div class="fb-img-n">7.9%</div><div class="fb-img-l">Engage</div></div>
+                  </div>
+                </div>
+                <div class="fb-react">
+                  <div class="fb-react-l"><div class="fb-react-emojis"><span style="background:#1877f2">👍</span><span style="background:#f02849">❤️</span></div>128</div>
+                  <span style="font-size:12px;color:#65676b">14 comments</span>
+                </div>
+                <div class="fb-actions">
+                  <div class="fb-act"><svg viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>Like</div>
+                  <div class="fb-act"><svg viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comment</div>
+                  <div class="fb-act"><svg viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Share</div>
+                </div>
+                <div class="fb-chars"><div class="char-count" id="fb-chars"></div></div>
+              </div>
+
+              <!-- IG preview card -->
+              <div class="social-card gone" id="prev-ig">
+                <div class="ig-hd">
+                  <div class="ig-av-ring"><div class="ig-av-inner">CM</div></div>
+                  <div style="flex:1"><div class="ig-uname">crownmercado</div></div>
+                  <svg viewBox="0 0 24 24" fill="#262626" style="width:15px;height:15px"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                </div>
+                <!-- Full-bleed square image -->
+                <div class="ig-img">
+                  <div class="ig-img-logo">CrownMercado</div>
+                  <div class="ig-img-grid">
+                    <div class="ig-img-cell"><div class="ig-img-n">80%</div><div class="ig-img-l">Faster</div></div>
+                    <div class="ig-img-cell"><div class="ig-img-n">340%</div><div class="ig-img-l">Content</div></div>
+                    <div class="ig-img-cell"><div class="ig-img-n">7.9%</div><div class="ig-img-l">Engagement</div></div>
+                    <div class="ig-img-cell"><div class="ig-img-n">4+</div><div class="ig-img-l">Videos/mo</div></div>
+                  </div>
+                </div>
+                <div class="ig-acts">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="2" style="margin-left:auto"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </div>
+                <div class="ig-likes">128 likes</div>
+                <div class="ig-cap-row">
+                  <span class="ig-cap-username">crownmercado</span>
+                </div>
+                <div class="ig-caption" id="ig-cap" contenteditable="true" oninput="onCaptionInput('ig')" spellcheck="false"></div>
+                <div class="ig-tags" id="ig-tags" contenteditable="true" spellcheck="false" data-placeholder="#hashtags"></div>
+                <div class="ig-more">View all 14 comments</div>
+                <div class="ig-add-comment">
+                  <div class="ig-add-comment-av">CM</div>
+                  <div class="ig-add-comment-in">Add a comment…</div>
+                </div>
+                <div class="ig-chars"><div class="char-count" id="ig-chars"></div></div>
+              </div>
+            </div><!-- /post-preview -->
+            </div><!-- /float-nav-wrap -->
+
+            <!-- Action bar — CTA at bottom (heatmap: decision zone) -->
+            <div class="post-actbar">
+              <span class="post-status ps-ready" id="post-status">Ready</span>
+              <button class="btn btn-g btn-sm" onclick="copyPost()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy caption
+              </button>
+              <button class="btn btn-p" id="btn-sched" onclick="openScheduleModal()" style="margin-left:auto;display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="btn-sched-txt">Schedule Facebook to Buffer</span>
+              </button>
+            </div>
+            <div class="phase-done gone" id="phase-done">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <div><div class="pd-t">Phase 1 complete</div><div class="pd-s">Long Form · Infographic · FB/IG Posts — done.</div></div>
+              <button class="btn btn-p btn-sm" style="margin-left:auto;flex-shrink:0" onclick="showView('library')">← Library</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /out-col -->
+  </div><!-- /ed-body -->
+</div><!-- /editor -->
+
+<!-- Quick preview panel — Content Planner -->
+<div class="quick-panel" id="quick-panel">
+  <div class="qp-hd">
+    <div class="qp-title" id="qp-title">Post details</div>
+    <button class="qp-close" onclick="closeQuickPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="qp-body">
+    <div class="qp-thumb" id="qp-thumb">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--red)">80%</div><div style="font-size:7px;color:rgba(255,255,255,.3);text-transform:uppercase">Faster</div></div>
+        <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--red)">340%</div><div style="font-size:7px;color:rgba(255,255,255,.3);text-transform:uppercase">Content</div></div>
+      </div>
+    </div>
+    <div class="qp-cap" id="qp-cap"></div>
+    <div class="qp-meta" id="qp-meta"></div>
+  </div>
+  <div class="qp-ft">
+    <button class="btn btn-g btn-sm" onclick="closeQuickPanel();showView('editor');switchMode('post')">Open full project →</button>
+    <button class="btn btn-g btn-sm" id="qp-resched-btn">Reschedule</button>
+  </div>
+</div>
+
+</main>
+</div><!-- /shell -->
+
+<div class="toast gone" id="toastEl"><span id="tmsg"></span></div>
+
+<script>
+/* ══ STATE ══ */
+const S={
+  mode:'lf', phase:{lf:0,ig:0,post:0},
+  lf_ver:0, lf_approved:false,
+  ig_mode:null, ig_style:null, ig_size:null, ig_ready:0,
+  ig_results:[], ig_active:0, // [{label, key_point, html, size, size_idx}]
+  post_queue:[], // [{label, key_point, ig_html, fb_cap, ig_cap, scheduled:[]}]
+  post_active:0,
+  posts_done:false, plat:'fb',
+  chats:{lf:null,ig:null,post:null},
+  lib_filter:'all',
+  scheduled:[
+    {id:1,plat:'fb',cap:'Brand launch video is live! 340% content increase using our AI pipeline.',tags:'#BrandLaunch #AIContent',date:'2026-05-19',time:'09:00',tz:'UTC+7 (Hanoi)',proj:'brand_launch_v2.mp4'},
+    {id:2,plat:'ig',cap:'Behind the scenes of our Q2 campaign.',tags:'#BehindTheScenes #ContentCreation',date:'2026-05-19',time:'12:00',tz:'UTC+7 (Hanoi)',proj:'q2_campaign.mov'},
+    {id:3,plat:'fb',cap:'CEO interview: "We cut production time by 80%."',tags:'#CEO #AITools',date:'2026-05-20',time:'10:00',tz:'UTC+7 (Hanoi)',proj:'ceo_interview.mp4'},
+  ],
+  _reschedId:null, _modalPlat:null,
+};
+const POST={
+  fb:{cap:'Stop spending 8 hours editing one video.\n\nWe built an AI pipeline that takes your raw footage and turns it into a polished long-form edit in under 5 minutes — complete with B-roll, audio balance, and a CTA sequence.\n\nAfter 30 days using it, our content output went up 340%. Engagement stayed at 7.9%. Same quality, fraction of the time.\n\nIf your team is producing 4+ videos a month, this changes everything.',tags:'#VideoMarketing #ContentCreation #AITools #MarketingStrategy #ContentMarketing'},
+  ig:{cap:'Our team used to spend 8 hours on one video edit.\n\nNow it takes 90 minutes.\n\nHere\'s the AI pipeline we built:\n\n→ Upload raw footage\n→ AI detects scenes, cuts, adds B-roll\n→ Audio balanced automatically\n→ CTA built at the end\n\nResult: 340% more content. Same engagement rate. Less stress.',tags:'#VideoEditing #ContentStrategy #AIMarketing #CreatorEconomy #MarketingTips'},
+};
+const IG_SIZES=[
+  {name:'Square',dims:'1080×1080',plats:'Instagram · Facebook · LinkedIn'},
+  {name:'Portrait',dims:'1080×1350',plats:'Instagram Feed (4:5) · Facebook'},
+  {name:'Wide',dims:'1920×1080',plats:'Facebook Cover · LinkedIn · YouTube'},
+];
+const KPS=[
+  'AI reduces video production time by <b>80%</b> — from 8 hours to 90 minutes.',
+  'Content output increased <b>340%</b> after 30 days on the AI pipeline.',
+  'Engagement held at <b>7.9%</b> — same quality, dramatically less effort.',
+  'AI handles scene detection, B-roll, audio balance and CTA automatically.',
+  'Teams producing <b>4+ videos per month</b> see the biggest ROI.',
+];
+
+/* ══ TOAST ══ */
+let _tt;
+function toast(m){const e=document.getElementById('toastEl');document.getElementById('tmsg').textContent=m;e.classList.remove('gone');clearTimeout(_tt);_tt=setTimeout(()=>e.classList.add('gone'),2800);}
+
+/* ══ SHOW/HIDE ══ */
+function show(id){const e=document.getElementById(id);if(!e)return;e.classList.remove('gone');if(e.style.display==='none')e.style.removeProperty('display');}
+function hide(id){document.getElementById(id)?.classList.add('gone');}
+
+/* ══ VIEWS ══ */
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('view-'+v)?.classList.add('on');
+  document.querySelectorAll('.nav').forEach(x=>x.classList.remove('on'));
+  ({library:'nav-lib',scheduled:'nav-sch',upload:'nav-new'}[v]&&document.getElementById({library:'nav-lib',scheduled:'nav-sch',upload:'nav-new'}[v])?.classList.add('on'));
+  document.getElementById('tb-search')?.classList.toggle('off',v!=='library');
+  document.getElementById('u-dd')?.classList.remove('on');
+  if(v==='scheduled')renderScheduled();
+}
+
+/* ══ DROPDOWN ══ */
+function toggleNotif(e){
+  e.stopPropagation();
+  const panel=document.getElementById('notif-panel');
+  const isOpen=panel.classList.contains('on');
+  // close other dropdowns
+  document.getElementById('u-dd')?.classList.remove('on');
+  if(isOpen){panel.classList.remove('on');}
+  else{
+    panel.classList.add('on');
+    // mark as read — hide badge
+    document.getElementById('notif-badge')?.classList.add('hidden');
+  }
+}
+function closeNotif(){document.getElementById('notif-panel')?.classList.remove('on');}
+function toggleDD(e){e.stopPropagation();document.getElementById('u-dd').classList.toggle('on');}
+document.addEventListener('click',()=>{
+  document.getElementById('u-dd')?.classList.remove('on');
+  document.getElementById('notif-panel')?.classList.remove('on');
+});
+/* ══ LIBRARY ══ */
+function filterLib(t){
+  S.lib_filter=t;
+  ['all','done','prog'].forEach(k=>document.getElementById('stat-'+k)?.classList.toggle('sel',k===t));
+  let n=0;
+  document.querySelectorAll('#pgrid .pcard:not(.pnew)').forEach(c=>{
+    const show=t==='all'||c.dataset.st===t;
+    c.style.display=show?'':'none';
+    if(show)n++;
+  });
+  document.getElementById('lib-empty')?.classList.toggle('on',n===0);
+}
+function searchProjects(q){
+  const clr=document.getElementById('search-clr'),cnt=document.getElementById('search-cnt');
+  clr?.classList.toggle('show',!!q);
+  let m=0;
+  document.querySelectorAll('#pgrid .pcard:not(.pnew)').forEach(c=>{
+    const nm=c.querySelector('.pname')?.textContent.toLowerCase()||'';
+    const mt=c.querySelector('.pmeta')?.textContent.toLowerCase()||'';
+    const hit=!q||nm.includes(q.toLowerCase())||mt.includes(q.toLowerCase());
+    c.style.opacity=hit?'1':'0.2';
+    c.style.transform=hit?'':'scale(.97)';
+    if(hit)m++;
+  });
+  if(cnt){cnt.textContent=q?(m===0?'No results':`${m} found`):'';cnt.classList.toggle('show',!!q);cnt.style.color=m===0&&q?'var(--red)':'var(--muted)';}
+  document.getElementById('lib-empty')?.classList.toggle('on',m===0&&!!q);
+}
+function clearSearch(){const i=document.getElementById('search-inp');if(i){i.value='';i.focus();}searchProjects('');}
+function openProject(){
+  showView('project');
+  if(S.phase.lf===0){S.phase.lf=-1;setTimeout(startLF,350);}
+}
+function openInEditor(){
+  showView('editor');
+  if(S.phase.lf===0){
+    S.phase.lf=-1;setTimeout(startLF,350);
+  } else if(S.phase.lf>=4){
+    // already has progress — show resume banner in chat
+    const msgs=document.getElementById('msgs');
+    if(msgs&&msgs.children.length<=1){
+      // chat was cleared — restore with resume context
+      const nextStep=S.lf_approved?(S.ig_ready>0?'Posts':'Infographic'):'Review video';
+      addMsg('ai',`Resuming <strong>${S._projName||'product_demo_raw.mp4'}</strong> — Long Form ${S.lf_approved?'approved ✓':'ready to review'}. Next step: <strong>${nextStep}</strong>`,[
+        ...(S.lf_approved&&S.ig_ready===0?[{v:'lf-to-ig',l:'Create infographic →',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'}]:[]),
+        ...(S.lf_approved&&S.ig_ready>0?[{v:'lf-to-post',l:'Go to posts →',ico:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'}]:[]),
+      ]);
+    }
+  }
+}
+function startProject(){
+  // Show upload progress in the dropzone before transitioning
+  const dz=document.querySelector('.dropzone');
+  if(dz){
+    dz.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:50%;border:3px solid var(--rule);border-top-color:var(--red);animation:spin 1s linear infinite"></div>
+      <div style="font-size:13px;font-weight:600;color:var(--ink)" id="up-label">Uploading…</div>
+      <div style="width:200px;height:4px;background:var(--rule);border-radius:2px;overflow:hidden">
+        <div id="up-bar" style="height:100%;background:var(--red);border-radius:2px;width:0%;transition:width .3s ease"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted)" id="up-pct">0%</div>
+    </div>`;
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=Math.random()*18;
+      if(p>92)p=92;
+      document.getElementById('up-bar').style.width=p+'%';
+      document.getElementById('up-pct').textContent=Math.round(p)+'%';
+    },180);
+    setTimeout(()=>{
+      clearInterval(iv);
+      document.getElementById('up-bar').style.width='100%';
+      document.getElementById('up-pct').textContent='100%';
+      document.getElementById('up-label').textContent='Processing…';
+      setTimeout(()=>{
+        showView('editor');
+        switchMode('lf');
+        if(S.phase.lf===0){S.phase.lf=-1;setTimeout(startLF,350);}
+      },500);
+    },1800);
+  } else {
+    showView('editor');
+    switchMode('lf');
+    if(S.phase.lf===0){S.phase.lf=-1;setTimeout(startLF,350);}
+  }
+}
+
+/* ══ MODE SWITCHER ══ */
+const MODES={
+  lf:{pane:'pane-lf-prev',tab:'mt-lf',step:'stp-lf',ico:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',lt:'Long Form Video'},
+  ig:{pane:'pane-ig',tab:'mt-ig',step:'stp-ig',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',lt:'Infographic'},
+  post:{pane:'pane-post',tab:'mt-post',step:'stp-post',ico:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',lt:'FB/IG Posts'},
+};
+function switchMode(mode){
+  S.chats[S.mode]=document.getElementById('msgs').innerHTML;
+  S.mode=mode;
+  const cfg=MODES[mode];
+  document.querySelectorAll('.mt').forEach(t=>t.classList.remove('on'));
+  document.getElementById(cfg.tab)?.classList.add('on');
+  Object.keys(MODES).forEach(m=>{
+    const done=(m==='lf'&&S.lf_approved)||(m==='ig'&&S.ig_ready>=1)||(m==='post'&&S.posts_done);
+    const st=document.getElementById('stp-'+m);
+    if(!st)return;
+    st.className='stp'+(done?' done':m===mode?' on':'');
+    const sn=document.getElementById('sn-'+m);
+    if(sn)sn.innerHTML=done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:8px;height:8px"><path d="M20 6L9 17l-5-5"/></svg>':'';
+    const mt=document.getElementById('mt-'+m);
+    if(mt){mt.classList.toggle('done',done);mt.querySelector('.mt-dot').style.display=done?'block':'none';}
+  });
+  document.getElementById('out-ico').innerHTML=cfg.ico;
+  document.getElementById('out-lt').textContent=cfg.lt;
+  document.getElementById('lf-tabs').style.display=mode==='lf'?'flex':'none';
+  document.querySelectorAll('.out-pane').forEach(p=>p.classList.remove('on'));
+  document.getElementById(cfg.pane)?.classList.add('on');
+  const msgs=document.getElementById('msgs');
+  if(S.chats[mode]!==null){msgs.innerHTML=S.chats[mode];msgs.scrollTop=msgs.scrollHeight;}
+  else{msgs.innerHTML='';if(S.phase[mode]===0){S.phase[mode]=-1;setTimeout(()=>startModeChat(mode),200);}}
+  document.getElementById('ci').placeholder={lf:'Request changes or tweaks…',ig:'Ask AI to adjust…',post:'Ask AI to rewrite or change tone…'}[mode];
+}
+function startModeChat(m){if(m==='ig')startIG();else if(m==='post')startPost();}
+
+/* ══ CHAT ENGINE ══ */
+function addMsg(role,html,opts){
+  const el=document.getElementById('msgs'),d=document.createElement('div');
+  d.className='msg '+(role==='user'?'u':'ai');
+  d.innerHTML=`<div class="mav ${role==='user'?'u':'ai'}">${role==='user'?'Me':'AI'}</div><div><div class="mbub">${html}</div>${opts?mkOpts(opts):''}</div>`;
+  el.appendChild(d);el.scrollTop=el.scrollHeight;
+  if(role==='ai')setTimeout(updatePlaceholder,50);
+}
+function mkOpts(opts){return`<div class="mopts">${opts.map(o=>`<button class="mopt" onclick="pick('${o.v}','${o.l.replace(/'/g,"&#39;")}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px">${o.ico}</svg>${o.l}</button>`).join('')}</div>`;}
+function typing(){if(document.getElementById('typing'))return;const el=document.getElementById('msgs'),d=document.createElement('div');d.className='msg ai';d.id='typing';d.innerHTML='<div class="mav ai">AI</div><div><div class="mbub"><div class="dots"><span></span><span></span><span></span></div></div></div>';el.appendChild(d);el.scrollTop=el.scrollHeight;}
+function rmTyping(){document.getElementById('typing')?.remove();}
+function dOpts(){document.querySelectorAll('.mopt').forEach(b=>b.disabled=true);}
+function setAI(t,txt){const s=document.getElementById('ai-st');s.className='ai-st '+t;document.getElementById('ai-st-t').textContent=txt;}
+
+/* ══ LF ══ */
+function startLF(){
+  setAI('thinking','Analysing');typing();
+  setTimeout(()=>{
+    rmTyping();
+    addMsg('ai','Scanned <strong>product_demo_raw.mp4</strong> — 2:34, 1080p. Found <strong>3 clear scenes</strong>, clean audio, strong product moments.<br><br>What <strong>editing style</strong>?',[
+      {v:'lf1',l:'Professional — clean, focused',ico:'<circle cx="12" cy="12" r="3"/>'},
+      {v:'lf2',l:'Dynamic — fast cuts, high energy',ico:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'},
+      {v:'lf3',l:'Premium — cinematic, brand feel',ico:'<path d="M1 6l10.5 6L1 18V6z"/>'},
+      {v:'lf4',l:'Social-first — hooks, vertical',ico:'<rect x="5" y="2" width="14" height="20" rx="2"/>'},
+    ]);
+    setAI('idle','Ready');S.phase.lf=1;
+  },1400);
+}
+function handleLF(v,l){
+  if(S.phase.lf===1){
+    S.phase.lf=2;addMsg('user',l);dOpts();
+    setTimeout(()=>{typing();setTimeout(()=>{rmTyping();
+      addMsg('ai',`<strong>${l}</strong> — noted. What <strong>CTA</strong> at the end?`,[
+        {v:'lfc1',l:'Visit our website',ico:'<circle cx="12" cy="12" r="10"/>'},
+        {v:'lfc2',l:'Book a demo',ico:'<rect x="2" y="3" width="20" height="14" rx="2"/>'},
+        {v:'lfc3',l:'Sign up now',ico:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>'},
+        {v:'lfc4',l:'Contact us',ico:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'},
+      ]);
+      S.phase.lf='cta';
+    },900);},300);
+  } else if(S.phase.lf==='cta'){
+    S.phase.lf='editing';addMsg('user',l);dOpts();runEdit();
+  }
+}
+function runEdit(){
+  setTimeout(()=>{
+    addMsg('ai','Editing now — cutting scenes, adding B-roll, balancing audio, building CTA. Give me a moment.');
+    setAI('working','Editing…');setVid(true,'AI editing…');
+    // Simple linear progress: 0→100 over ~3.5s, guaranteed to reach 100
+    let pct=0;
+    const iv=setInterval(()=>{
+      pct+=1;
+      setFill(pct);
+      if(pct>=100){clearInterval(iv);setTimeout(editDone,300);}
+    },35); // 35ms × 100 steps = 3500ms
+  },350);
+}
+function editDone(){
+  S.lf_ver=1;
+  // Hide progress bar before showing ready player
+  const pb=document.getElementById('vprogbar');if(pb)pb.classList.remove('on');
+  setVidReady();show('vactions');updateUsage(3);
+  addMsg('ai','<strong>Edit ready.</strong> 12 cuts · 4 B-roll inserts · 38s tighter · CTA built.<br><br>Approve to save, or tell me what to change.');
+  setAI('done','Ready');S.phase.lf=4;document.getElementById('ss-lf').textContent='v1 ready';
+}
+function doApprove(){
+  const btn=document.getElementById('approve-btn');
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><path d="M20 6L9 17l-5-5"/></svg>Approved — saved to library';
+  btn.classList.add('approved');
+  setTimeout(()=>{
+    addMsg('ai','Video saved to library. What\'s next?',[
+      {v:'lf-to-ig',l:'Create infographic →',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'},
+      {v:'lf-to-post',l:'Skip to posts →',ico:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'},
+    ]);
+    hide('vactions');show('lf-done');S.lf_approved=true;S.phase.lf=5;
+    setAI('done','Done');markDone('lf');
+    document.getElementById('otab-exp')?.classList.remove('locked');
+  },500);
+}
+function showDlEdit(){show('edit-note');show('expanel');hide('vactions');}
+function hideExport(){hide('expanel');hide('edit-note');if(S.phase.lf>=4&&!S.lf_approved)show('vactions');}
+function selEp(el){el.closest('.epgrid').querySelectorAll('.epcard').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function doDownload(){toast('Packaging…');setTimeout(()=>{toast('Ready — check Downloads');hide('expanel');hide('edit-note');if(S.phase.lf>=4&&!S.lf_approved)show('vactions');},1400);}
+
+/* ══ INFOGRAPHIC ══ */
+function startIG(){
+  setAI('idle','Ready');
+  // Step 1: ask output mode
+  const modeHTML=`
+    <div class="ig-mode-chip" onclick="pickIGMode('summary',this)">
+      <div class="ig-mode-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg></div>
+      <div><div class="ig-mode-title">One image — all key points</div><div class="ig-mode-desc">Single summary infographic with all key points combined</div></div>
+    </div>
+    <div class="ig-mode-chip" onclick="pickIGMode('per-kp',this)">
+      <div class="ig-mode-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+      <div><div class="ig-mode-title">One image per key point</div><div class="ig-mode-desc">Each key point becomes its own infographic and post</div></div>
+    </div>
+    <div class="ig-mode-chip" onclick="pickIGMode('both',this)">
+      <div class="ig-mode-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div><div class="ig-mode-title">Both — summary + per key point</div><div class="ig-mode-desc">Full content suite: one summary post and individual posts for each key point</div></div>
+    </div>`;
+  addMsg('ai','What do you want to create from this video?<br><br>'+modeHTML);
+  S.phase.ig=0.5;
+}
+function pickIGMode(mode, el){
+  if(S.phase.ig!==0.5)return;
+  if(el){
+    document.querySelectorAll('.ig-mode-chip').forEach(c=>c.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  S.ig_mode=mode;
+  const label={'summary':'One image — all key points','per-kp':'One image per key point','both':'Both — summary + per key point'}[mode];
+  setTimeout(()=>{
+    document.querySelectorAll('.ig-mode-chip').forEach(c=>{c.style.pointerEvents='none';c.style.opacity=c.classList.contains('sel')?'1':'.4';});
+    addMsg('user',label);
+    // Step 2: show key points to select
+    const kpH=KPS.map((t,i)=>`<div class="kp-chip" data-on="${i<4?'1':'0'}" onclick="toggleKP(this)" style="border-color:${i<4?'var(--grn)':'var(--rule)'};background:${i<4?'var(--grn-a)':'var(--surf)'}"><div class="kp-chkbox" style="background:${i<4?'var(--grn)':'var(--rule)'}"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" style="${i<4?'':'display:none'}width:8px;height:8px"><path d="M20 6L9 17l-5-5"/></svg></div><div class="kp-text">${t}</div></div>`).join('');
+    addMsg('ai',`Extracted <strong>${KPS.length} key points</strong> — top 4 pre-selected. Tap to adjust:<br><br>${kpH}`,[
+      {v:'ig-kp-done',l:'Confirm key points →',ico:'<path d="M20 6L9 17l-5-5"/>'},
+    ]);
+    S.phase.ig=0.6;
+  },300);
+}
+function toggleKP(el){
+  const on=el.getAttribute('data-on')==='1';
+  const nowOn=!on;
+  el.setAttribute('data-on',nowOn?'1':'0');
+  el.style.borderColor=nowOn?'var(--grn)':'var(--rule)';
+  el.style.background=nowOn?'var(--grn-a)':'var(--surf)';
+  const box=el.querySelector('.kp-chkbox');
+  if(box){box.style.background=nowOn?'var(--grn)':'var(--rule)';box.querySelector('svg').style.display=nowOn?'block':'none';}
+}
+function handleIG(v,l){
+  if(v==='ig-kp-done'&&S.phase.ig===0.6){
+    // collect selected KPs
+    S._selectedKPs=Array.from(document.querySelectorAll('.kp-chip[data-on="1"] .kp-text')).map(e=>e.innerHTML);
+    dOpts();addMsg('user',`${S._selectedKPs.length} key points confirmed`);
+    setTimeout(()=>{
+      addMsg('ai',`What <strong>visual style</strong> for ${S.ig_mode==='per-kp'?'all images':'the infographic'}?`,[
+        {v:'ig1',l:'Data-heavy — stats front and center',ico:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'},
+        {v:'ig2',l:'Brand story — visual, on-brand',ico:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/>'},
+        {v:'ig3',l:'Step-by-step — how-to format',ico:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>'},
+        {v:'ig4',l:'Results-focused — outcomes only',ico:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>'},
+      ]);
+      S.phase.ig=1;
+    },400);
+    return;
+  }
+  if(S.phase.ig===1){
+    S.phase.ig=2;S.ig_style=v;addMsg('user',l);dOpts();
+    setTimeout(()=>{typing();setTimeout(()=>{rmTyping();
+      addMsg('ai',`<strong>${l}</strong> — what <strong>output size</strong>?`,[
+        {v:'sz0',l:'Square 1080×1080 — Instagram · Facebook',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/>'},
+        {v:'sz1',l:'Portrait 1080×1350 — Instagram Feed (4:5)',ico:'<rect x="5" y="1" width="14" height="22" rx="2"/>'},
+        {v:'sz2',l:'Wide 1920×1080 — Facebook Cover · LinkedIn',ico:'<rect x="1" y="5" width="22" height="14" rx="2"/>'},
+      ]);
+      S.phase.ig=3;
+    },700);},300);
+  } else if(S.phase.ig===3){
+    S.ig_size={'sz0':0,'sz1':1,'sz2':2}[v];
+    addMsg('user',l);dOpts();
+    setTimeout(()=>{typing();setTimeout(()=>{rmTyping();
+      const info=IG_SIZES[S.ig_size];
+      if(S.ig_mode==='per-kp'||S.ig_mode==='both'){
+        // generate for each selected KP sequentially
+        addMsg('ai',`Generating <strong>${S._selectedKPs.length} ${info.name} images</strong>…`);
+        setAI('working','Generating…');genIGBatch();
+      } else {
+        addMsg('ai','Generating <strong>'+info.name+' '+info.dims+'</strong>…');
+        setAI('working','Generating…');genIG('summary',null);
+      }
+    },500);},300);
+  }
+}
+function igCardHTML(info, label){
+  const ss=['width:240px;height:240px','width:196px;height:245px','width:320px;height:180px'][S.ig_size];
+  const titleText=label?label.replace(/<[^>]+>/g,'').slice(0,40):'AI-Powered Video Content';
+  return `<div class="ig-card" style="${ss}"><div class="ig-card-hd"><div class="ig-card-logo">CROWNMERCADO</div><div class="ig-card-title">${titleText}</div></div><div class="ig-stats"><div class="ig-stat"><div class="ig-stat-n"><em>80%</em></div><div class="ig-stat-l">Faster editing</div></div><div class="ig-stat"><div class="ig-stat-n"><em>340%</em></div><div class="ig-stat-l">More content</div></div><div class="ig-stat"><div class="ig-stat-n"><em>7.9%</em></div><div class="ig-stat-l">Engagement</div></div><div class="ig-stat"><div class="ig-stat-n"><em>4+</em></div><div class="ig-stat-l">Videos/month</div></div></div><div class="ig-card-ft"><div class="ig-card-tag">${info.name} · ${info.dims}</div><div class="ig-card-bar"></div></div></div>`;
+}
+function genIG(type, kpLabel){
+  const info=IG_SIZES[S.ig_size];
+  const pe=document.getElementById('ig-prev-empty'),pc=document.getElementById('ig-prev-content');
+  if(pe)pe.innerHTML='<div style="width:28px;height:28px;border-radius:50%;border:2px solid rgba(200,16,46,.2);border-top-color:var(--red);animation:spin 1s linear infinite"></div><p style="font-size:11px;color:var(--muted);margin-top:10px">Generating…</p>';
+  updateUsage(1);
+  setTimeout(()=>{
+    if(pe)pe.style.display='none';
+    const cardHTML=igCardHTML(info, kpLabel);
+    if(pc){pc.classList.remove('gone');pc.innerHTML=cardHTML;}
+    // Save to results
+    const label=type==='summary'?'Summary':(kpLabel?'Key point '+(S.ig_results.length+1):type);
+    S.ig_results.push({label,key_point:kpLabel,html:cardHTML,size:info.name,size_idx:S.ig_size});
+    S.ig_active=S.ig_results.length-1;
+    // show float arrows if multiple images
+    if(S.ig_results.length>1)showIGArrows();
+    // Chip in done bar
+    const chips=document.getElementById('ig-chips');
+    if(chips){const chip=document.createElement('div');chip.className='ig-done-chip';chip.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:9px;height:9px"><path d="M20 6L9 17l-5-5"/></svg>${label}<button onclick="igDl()" style="background:none;border:none;cursor:pointer;color:var(--blu);font-size:10px;font-weight:600;padding:0;margin-left:6px;font-family:inherit">↓ Download</button>`;chips.appendChild(chip);}
+    show('ig-done-bar');show('ig-done');
+    addMsg('ai',`<strong>${label}</strong> (${info.name} · ${info.dims}) saved. What next?`,[
+      {v:'sz-more',l:'Generate another size',ico:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'},
+      {v:'to-post',l:'Create posts now →',ico:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'},
+    ]);
+    setAI('done','Done');S.ig_ready++;S.phase.ig=4;markDone('ig');
+  },2200);
+}
+function genIGBatch(){
+  // generate for summary (if 'both') then each selected KP
+  const info=IG_SIZES[S.ig_size];
+  const queue=[];
+  if(S.ig_mode==='both') queue.push({type:'summary',label:null});
+  (S._selectedKPs||[]).forEach(kp=>queue.push({type:'kp',label:kp}));
+  const pe=document.getElementById('ig-prev-empty'),pc=document.getElementById('ig-prev-content');
+  let idx=0;
+  function genNext(){
+    if(idx>=queue.length){
+      // all done
+      showIGArrows();
+      show('ig-done-bar');show('ig-done');
+      addMsg('ai',`All <strong>${queue.length} images</strong> generated. Ready to create posts?`,[
+        {v:'to-post',l:'Create posts now →',ico:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'},
+        {v:'sz-more',l:'Generate another size for all',ico:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'},
+      ]);
+      setAI('done','Done');S.ig_ready=queue.length;S.phase.ig=4;markDone('ig');
+      return;
+    }
+    const item=queue[idx++];
+    const kpIdx=queue.filter((q,qi)=>qi<idx&&q.type==='kp').length;
+    const displayLabel=item.type==='summary'?'Summary':`Key point ${kpIdx+1}`;
+    if(pe){pe.style.display='flex';pe.innerHTML=`<div style="width:28px;height:28px;border-radius:50%;border:2px solid rgba(200,16,46,.2);border-top-color:var(--red);animation:spin 1s linear infinite"></div><p style="font-size:11px;color:var(--muted);margin-top:10px">Generating ${displayLabel} (${idx}/${queue.length})…</p>`;}
+    if(pc)pc.classList.add('gone');
+    updateUsage(1);
+    setTimeout(()=>{
+      const cardHTML=igCardHTML(info, item.label);
+      if(pe)pe.style.display='none';
+      if(pc){pc.classList.remove('gone');pc.innerHTML=cardHTML;}
+      S.ig_results.push({label:displayLabel,key_point:item.label,html:cardHTML,size:info.name,size_idx:S.ig_size});
+      // add chip
+      const chips=document.getElementById('ig-chips');
+      if(chips){const chip=document.createElement('div');chip.className='ig-done-chip';chip.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:9px;height:9px"><path d="M20 6L9 17l-5-5"/></svg>${displayLabel} ✓`;chips.appendChild(chip);}
+      setTimeout(genNext, 600);
+    },1800);
+  }
+  genNext();
+}
+function igDl(){toast('Downloading infographic…');}
+function genAnotherSize(){
+  S.ig_size=null;S.phase.ig=3;
+  const pe=document.getElementById('ig-prev-empty'),pc=document.getElementById('ig-prev-content');
+  if(pc)pc.classList.add('gone');
+  if(pe){pe.style.display='flex';pe.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;opacity:.18"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><p style="font-size:11px;color:var(--muted)">Choose a size to generate</p>';}
+  addMsg('ai','Same style — which <strong>size</strong> this time?',[
+    {v:'sz0',l:'Square 1080×1080 — Instagram · Facebook',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/>'},
+    {v:'sz1',l:'Portrait 1080×1350 — Instagram Feed (4:5)',ico:'<rect x="5" y="1" width="14" height="22" rx="2"/>'},
+    {v:'sz2',l:'Wide 1920×1080 — Facebook Cover · LinkedIn',ico:'<rect x="1" y="5" width="22" height="14" rx="2"/>'},
+  ]);
+}
+
+/* ══ POSTS ══ */
+function startPost(){
+  setAI('idle','Ready');
+  // Build post_queue from ig_results
+  if(S.ig_results.length>0){
+    S.post_queue=S.ig_results.map(r=>({
+      label:r.label, key_point:r.key_point, ig_html:r.html,
+      fb_cap:'', ig_cap:'', scheduled:[]
+    }));
+  } else {
+    // fallback: single post queue item (no infographic)
+    S.post_queue=[{label:'Summary',key_point:null,ig_html:null,fb_cap:'',ig_cap:'',scheduled:[]}];
+  }
+  S.post_active=0;
+  // Ask which KPs to generate captions for
+  if(S.post_queue.length===1){
+    // single item — just ask tone
+    addMsg('ai','Ready to write captions.<br><br>What <strong>tone</strong>?',[
+      {v:'p1',l:'Professional — thought leadership',ico:'<rect x="2" y="7" width="20" height="14" rx="2"/>'},
+      {v:'p2',l:'Conversational — approachable, clear',ico:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'},
+      {v:'p3',l:'Bold & direct — marketing copy',ico:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'},
+    ]);
+    S.phase.post=1;
+  } else {
+    // multiple — ask which KPs to gen captions for
+    const kpChips=S.post_queue.map((item,i)=>`<div class="kp-chip" data-idx="${i}" data-on="1" onclick="toggleKP(this)" style="border-color:var(--grn);background:var(--grn-a)"><div class="kp-chkbox" style="background:var(--grn)"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" style="width:8px;height:8px"><path d="M20 6L9 17l-5-5"/></svg></div><div class="kp-text">${item.label}</div></div>`).join('');
+    addMsg('ai',`I found <strong>${S.post_queue.length} images</strong> ready. Which ones should I write captions for?<br><br>${kpChips}`,[
+      {v:'pcap-sel',l:'Generate captions for selected →',ico:'<path d="M20 6L9 17l-5-5"/>'},
+    ]);
+    S.phase.post=0.5;
+  }
+}
+function handlePost(v,l){
+  if(v==='pcap-sel'&&S.phase.post===0.5){
+    // collect selected indices
+    const selIdxs=Array.from(document.querySelectorAll('.kp-chip[data-on="1"][data-idx]')).map(e=>parseInt(e.getAttribute('data-idx')));
+    dOpts();addMsg('user',`Generate captions for ${selIdxs.length} posts`);
+    S._capIdxs=selIdxs;
+    // ask tone
+    setTimeout(()=>{
+      addMsg('ai','What <strong>tone</strong> for all captions?',[
+        {v:'p1',l:'Professional — thought leadership',ico:'<rect x="2" y="7" width="20" height="14" rx="2"/>'},
+        {v:'p2',l:'Conversational — approachable, clear',ico:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'},
+        {v:'p3',l:'Bold & direct — marketing copy',ico:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'},
+      ]);
+      S.phase.post=1;
+    },400);
+    return;
+  }
+  if(S.phase.post===1){
+    S.phase.post=2;addMsg('user',l);dOpts();
+    const count=S._capIdxs?S._capIdxs.length:1;
+    addMsg('ai',`Writing captions in <strong>${l}</strong> tone for ${count} post${count>1?'s':''}…`);
+    setAI('working','Writing…');updateUsage(count);
+    setTimeout(()=>{
+      // populate captions for selected posts
+      const idxs=S._capIdxs||[0];
+      idxs.forEach((idx)=>{
+        S.post_queue[idx].fb_cap=POST.fb.cap;
+        S.post_queue[idx].ig_cap=POST.ig.cap;
+      });
+      // show post queue
+      showPostQueue();
+      updateCharCount('fb');updateCharCount('ig');
+      show('phase-done');
+      setAI('done','Done');S.posts_done=true;S.phase.post=5;markDone('post');
+      addMsg('ai',`Captions written for ${idxs.length} post${idxs.length>1?'s':''}. Use < > to navigate between posts, edit captions inline, then schedule each one.`);
+    },2800);
+  }
+}
+function showPostQueue(){
+  hide('post-idle');
+  const pr=document.getElementById('post-ready');
+  if(pr){pr.classList.remove('gone');pr.style.display='flex';}
+  const hasMany=S.post_queue.length>1;
+  const fp=document.getElementById('post-float-prev'),fn=document.getElementById('post-float-next');
+  if(fp)fp.classList.toggle('hidden',!hasMany);
+  if(fn)fn.classList.toggle('hidden',!hasMany);
+  const dotsFloat=document.getElementById('pq-dots');
+  if(dotsFloat)dotsFloat.classList.toggle('gone',!hasMany);
+  renderPQDots();
+  renderPostSlide(S.post_active);
+}
+function renderPQDots(){
+  const dots=document.getElementById('pq-dots');
+  if(!dots)return;
+  dots.innerHTML=S.post_queue.map((item,i)=>`<div class="pq-dot${i===S.post_active?' on':''}${item.scheduled&&item.scheduled.length?' done':''}" onclick="pqGoto(${i})"></div>`).join('');
+}
+function renderPostSlide(idx){
+  const item=S.post_queue[idx];
+  if(!item)return;
+  // update nav label — short label only, not full KP text
+  const shortLabel=item.label.length>35?item.label.slice(0,35)+'…':item.label;
+  const lbl=document.getElementById('pq-label');
+  if(lbl)lbl.textContent=`${shortLabel}  ${idx+1} / ${S.post_queue.length}`;
+  // update float arrow disabled state
+  const fpBtn=document.getElementById('post-float-prev'),fnBtn=document.getElementById('post-float-next');
+  if(fpBtn)fpBtn.disabled=idx===0;
+  if(fnBtn)fnBtn.disabled=idx===S.post_queue.length-1;
+  // inject caption — or show empty state if not yet generated
+  const fc=document.getElementById('fb-cap'),ic=document.getElementById('ig-cap'),it=document.getElementById('ig-tags');
+  if(item.fb_cap){
+    if(fc)fc.innerHTML=item.fb_cap.replace(/\n/g,'<br>');
+    if(ic)ic.textContent=item.ig_cap||'';
+    if(it)it.textContent='#VideoMarketing #ContentCreation #AITools';
+  } else {
+    if(fc)fc.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="color:var(--muted);font-size:12px;font-style:italic">No caption yet</span><button onclick="genCaptionForCurrent()" style="display:inline-flex;align-items:center;gap:4px;background:var(--red-a);border:1px solid rgba(200,16,46,.2);border-radius:5px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--red);cursor:pointer;font-family:inherit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:10px;height:10px"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Generate caption</button></div>`;
+    if(ic)ic.textContent='';
+  }
+  // inject infographic image
+  const fbImg=document.getElementById('fb-img'),igImg=document.getElementById('ig-img');
+  if(item.ig_html){
+    if(fbImg)fbImg.innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:10px;background:#000">${item.ig_html}</div>`;
+    if(igImg)igImg.innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:10px;background:#000">${item.ig_html}</div>`;
+  } else {
+    // restore default dark placeholder
+    const defaultImg=`<div style="width:100%;height:100%;background:linear-gradient(155deg,#0a0810,#12101e,#0d1117);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div style="font-size:9px;font-weight:700;color:rgba(200,16,46,.5);letter-spacing:.12em">CROWNMERCADO</div><div style="display:flex;gap:14px;align-items:flex-end"><div style="text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">80%</div><div style="font-size:7px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-top:2px">Faster</div></div><div style="text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">340%</div><div style="font-size:7px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-top:2px">Content</div></div><div style="text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">7.9%</div><div style="font-size:7px;color:rgba(255,255,255,.3);text-transform:uppercase;margin-top:2px">Engage</div></div></div></div>`;
+    if(fbImg)fbImg.innerHTML=defaultImg;
+    if(igImg)igImg.innerHTML=defaultImg;
+  }
+  // show/hide scheduled bar
+  const schedBar=document.getElementById('pq-sched-bar'),schedTxt=document.getElementById('pq-sched-txt');
+  if(item.scheduled&&item.scheduled.length){
+    if(schedBar)schedBar.classList.remove('gone');
+    if(schedTxt)schedTxt.textContent=`Scheduled · ${item.scheduled.map(s=>s.plat+' · '+s.date+' · '+s.time).join('  ·  ')}`;
+  } else {
+    if(schedBar)schedBar.classList.add('gone');
+  }
+  // show/hide schedule button based on caption
+  const schedBtn=document.getElementById('btn-sched');
+  if(schedBtn)schedBtn.style.display=(item.fb_cap||item.ig_cap)?'flex':'none';
+  const pp=document.getElementById('post-preview');if(pp)pp.scrollTop=0;
+  renderPQDots();
+}
+function pqNavigate(dir){
+  const newIdx=S.post_active+dir;
+  if(newIdx<0||newIdx>=S.post_queue.length)return;
+  S.post_active=newIdx;
+  renderPostSlide(newIdx);
+}
+function igNavigate(dir){
+  const newIdx=(S.ig_active||0)+dir;
+  if(newIdx<0||newIdx>=S.ig_results.length)return;
+  S.ig_active=newIdx;
+  const item=S.ig_results[newIdx];
+  const pc=document.getElementById('ig-prev-content'),pe=document.getElementById('ig-prev-empty');
+  if(pe)pe.style.display='none';
+  if(pc){pc.classList.remove('gone');pc.innerHTML=item.html;}
+  // update arrows
+  document.getElementById('ig-float-prev').disabled=newIdx===0;
+  document.getElementById('ig-float-next').disabled=newIdx===S.ig_results.length-1;
+}
+function showIGArrows(){
+  const fp=document.getElementById('ig-float-prev'),fn=document.getElementById('ig-float-next');
+  if(S.ig_results.length>1){
+    if(fp)fp.classList.remove('hidden');
+    if(fn)fn.classList.remove('hidden');
+  }
+  S.ig_active=S.ig_results.length-1; // show last generated
+  document.getElementById('ig-float-prev').disabled=S.ig_active===0;
+  document.getElementById('ig-float-next').disabled=true; // at last
+}
+function pqGoto(idx){S.post_active=idx;renderPostSlide(idx);}
+
+/* ══ PROJECT DETAIL ══ */
+function switchProjTab(tab){
+  ['video','images','posts'].forEach(t=>{
+    document.getElementById('ptab-'+t)?.classList.toggle('on',t===tab);
+    const b=document.getElementById('proj-body-'+t);
+    if(b)b.classList.toggle('gone',t!==tab);
+  });
+}
+function setViewMode(mode){
+  const pp=document.getElementById('post-preview');
+  const btnD=document.getElementById('vt-desktop'),btnM=document.getElementById('vt-mobile');
+  if(mode==='mobile'){
+    pp?.classList.add('mobile-view');
+    btnM?.classList.add('on');btnD?.classList.remove('on');
+  } else {
+    pp?.classList.remove('mobile-view');
+    btnD?.classList.add('on');btnM?.classList.remove('on');
+  }
+}
+function genCaptionForCurrent(){
+  const item=S.post_queue[S.post_active];
+  if(!item)return;
+  const fc=document.getElementById('fb-cap');
+  if(fc)fc.innerHTML='<span style="color:var(--muted);font-style:italic">Generating caption…</span>';
+  updateUsage(1);
+  setTimeout(()=>{
+    item.fb_cap=POST.fb.cap;
+    item.ig_cap=POST.ig.cap;
+    renderPostSlide(S.post_active);
+    addMsg('ai',`Caption for <strong>${item.label}</strong> ready. Edit directly in the preview or schedule it.`);
+  },1800);
+}
+function switchPlatform(plat){
+  S.plat=plat;
+  document.getElementById('ptab-fb')?.classList.toggle('on',plat==='fb');
+  document.getElementById('ptab-ig')?.classList.toggle('on',plat==='ig');
+  const fb=document.getElementById('prev-fb'),ig=document.getElementById('prev-ig');
+  if(fb)fb.classList.toggle('gone',plat!=='fb');
+  if(ig)ig.classList.toggle('gone',plat!=='ig');
+  const ico=plat==='fb'?'<svg viewBox="0 0 24 24" fill="#1877F2" style="width:13px;height:13px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#dc2743" stroke-width="2" style="width:13px;height:13px"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>';
+  document.getElementById('prev-label-ico').innerHTML=ico;
+  document.getElementById('prev-label-txt').textContent=plat==='fb'?'Facebook Feed':'Instagram Feed';
+  document.getElementById('btn-sched-txt').textContent=`Schedule ${plat==='fb'?'Facebook':'Instagram'} to Buffer`;
+}
+function onCaptionInput(p){updateCharCount(p);}
+function updateCharCount(p){
+  const capId=p==='fb'?'fb-cap':'ig-cap';
+  const tagsEl=p==='ig'?document.getElementById('ig-tags'):null;
+  const capEl=document.getElementById(capId);
+  const cap=capEl?.innerText||capEl?.textContent||'';
+  const tags=tagsEl?.textContent||'';
+  const total=cap.length+tags.length;
+  const limit=p==='ig'?2200:63206;
+  const el=document.getElementById(p+'-chars');
+  if(!el)return;
+  el.textContent=`${total}${p==='ig'?' / 2,200':''}${p==='ig'&&total>125?' · first 125 shown in feed':''}`;
+  el.className='char-count'+(total>limit?' over':total>limit*.8?' warn':'');
+}
+function copyPost(){
+  const p=S.plat;
+  const capEl=document.getElementById(p==='fb'?'fb-cap':'ig-cap');
+  const cap=capEl?.innerText||capEl?.textContent||'';
+  const tags=p==='ig'?(document.getElementById('ig-tags')?.textContent||''):'';
+  navigator.clipboard?.writeText(cap+(tags?'\n\n'+tags:'')).catch(()=>{});
+  toast('Caption copied to clipboard');
+}
+
+/* ══ SCHEDULE ══ */
+function openScheduleModal(){
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById('sched-date').value=tomorrow.toISOString().split('T')[0];
+  document.getElementById('sched-time').value='09:00';
+  document.getElementById('modal-title').textContent=`Schedule ${S.plat==='fb'?'Facebook':'Instagram'} post`;
+  document.getElementById('modal-preview-text').textContent=`Scheduling ${S.plat==='fb'?'Facebook':'Instagram'} post for product_demo_raw.mp4`;
+  S._modalPlat=S.plat;S._reschedId=null;
+  document.getElementById('sched-modal').classList.remove('gone');
+}
+function closeModal(){document.getElementById('sched-modal').classList.add('gone');S._reschedId=null;}
+document.getElementById('sched-modal').addEventListener('click',e=>{if(e.target===document.getElementById('sched-modal'))closeModal();});
+function confirmSchedule(){
+  const date=document.getElementById('sched-date').value;
+  const time=document.getElementById('sched-time').value;
+  const tz=document.getElementById('sched-tz').value;
+  if(!date||!time){toast('Please pick a date and time');return;}
+  if(S._reschedId){
+    const p=S.scheduled.find(x=>x.id===S._reschedId);
+    if(p){p.date=date;p.time=time;p.tz=tz;}
+    toast(`Rescheduled for ${date} at ${time}`);
+  } else {
+    const cap=document.getElementById(S._modalPlat==='fb'?'fb-cap':'ig-cap')?.textContent||'';
+    const tags=S._modalPlat==='ig'?(document.getElementById('ig-tags')?.textContent||''):'';
+    S.scheduled.push({id:Date.now(),plat:S._modalPlat,cap,tags,date,time,tz,proj:'product_demo_raw.mp4'});
+    // also mark current post_queue item as scheduled
+    if(S.post_queue&&S.post_queue[S.post_active]){
+      if(!S.post_queue[S.post_active].scheduled)S.post_queue[S.post_active].scheduled=[];
+      S.post_queue[S.post_active].scheduled.push({plat:S._modalPlat,date,time});
+      renderPQDots();
+      // show scheduled bar
+      const schedBar=document.getElementById('pq-sched-bar'),schedTxt=document.getElementById('pq-sched-txt');
+      const scheds=S.post_queue[S.post_active].scheduled;
+      if(schedBar)schedBar.classList.remove('gone');
+      if(schedTxt)schedTxt.textContent=`Scheduled · ${scheds.map(s=>s.plat+' · '+s.date+' · '+s.time).join('  ·  ')}`;
+    }
+    document.getElementById(`ptab-${S._modalPlat}`)?.classList.add('has-sch');
+    document.getElementById('post-status').className='post-status ps-sched';
+    document.getElementById('post-status').textContent='Scheduled';
+    toast(`Scheduled for ${date} at ${time} (${tz})`);
+    document.getElementById('nav-sch-n').textContent=S.scheduled.length;
+  }
+  closeModal();
+}
+
+/* ══ SCHEDULED VIEW ══ */
+function renderScheduled(){
+  const body=document.getElementById('sc-body');
+  if(!body)return;
+  document.getElementById('sch-badge').textContent=S.scheduled.length;
+  document.getElementById('nav-sch-n').textContent=S.scheduled.length;
+  if(!S.scheduled.length){
+    body.innerHTML='<div class="sempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:44px;height:44px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><p>No scheduled posts yet.<br>Create posts and schedule them via the Posts editor.</p><button class="btn btn-p btn-sm" onclick="showView(\'editor\');switchMode(\'post\')">Create a post</button></div>';
+    return;
+  }
+  const rows=S.scheduled.map(p=>{
+    const isFb=p.plat==='fb';
+    const d=new Date(p.date+'T'+p.time);
+    const dateStr=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const platIco=isFb?'<svg viewBox="0 0 24 24" fill="white" style="width:8px;height:8px"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:8px;height:8px"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>';
+    const platBg=isFb?'#1877f2':'linear-gradient(135deg,#f09433,#bc1888)';
+    const cap=p.cap.length>55?p.cap.slice(0,55)+'…':p.cap;
+    return`<tr class="srow" onclick="showPostQuickView(${p.id})" style="cursor:pointer">
+      <td style="width:36px;padding-right:0" onclick="event.stopPropagation()"><input type="checkbox" style="width:13px;height:13px;cursor:pointer"/></td>
+      <td><div class="stitle-cell">
+        <div class="sthumb"><div style="font-size:7px;font-weight:700;color:rgba(255,255,255,.3);text-align:center">CM<br><span style="font-size:10px;color:var(--red);font-weight:800">80%</span></div><div class="sthumb-plat" style="background:${platBg}">${platIco}</div></div>
+        <div style="min-width:0"><div class="spost-name">${cap}</div><div class="spost-meta">${isFb?'Facebook':'Instagram'} · ${p.proj}</div></div>
+      </div></td>
+      <td style="white-space:nowrap">${dateStr}</td>
+      <td><span class="sbadge sb-sch">Scheduled</span></td>
+      <td onclick="event.stopPropagation()"><div class="sact-cell">
+        <button class="btn btn-g btn-xs" onclick="reschedPost(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Reschedule</button>
+        <button class="btn btn-xs" style="background:var(--surf);border:1px solid var(--rule);color:var(--muted);cursor:pointer;border-radius:4px;height:22px;padding:0 7px;font-size:10px;font-family:inherit" onclick="removePost(${p.id})" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  body.innerHTML=`<table class="sctbl"><thead><tr><th style="width:36px;padding-right:0"><input type="checkbox" style="width:13px;height:13px;cursor:pointer"/></th><th>Title</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function setSchedTab(t){document.querySelectorAll('.sct').forEach(x=>x.classList.remove('on'));const m={'pub':0,'sch':1,'dft':2,'exp':3};document.querySelectorAll('.sct')[m[t]||0]?.classList.add('on');if(t==='sch')renderScheduled();else{const b=document.getElementById('sc-body');if(b)b.innerHTML=`<div class="sempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:44px;height:44px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>No ${t==='pub'?'published':t==='dft'?'draft':'expired'} posts.</p></div>`;}}
+function reschedPost(id){const p=S.scheduled.find(x=>x.id===id);if(!p)return;document.getElementById('sched-date').value=p.date;document.getElementById('sched-time').value=p.time;document.getElementById('modal-title').textContent='Reschedule post';document.getElementById('modal-preview-text').textContent=`Rescheduling post from ${p.proj}`;S._reschedId=id;S._modalPlat=p.plat;document.getElementById('sched-modal').classList.remove('gone');}
+function showPostQuickView(id){
+  const p=S.scheduled.find(x=>x.id===id);
+  if(!p)return;
+  const isFb=p.plat==='fb';
+  const d=new Date(p.date+'T'+p.time);
+  const dateStr=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('qp-title').textContent=`${isFb?'Facebook':'Instagram'} · ${p.proj}`;
+  document.getElementById('qp-cap').textContent=p.cap||'(No caption yet)';
+  document.getElementById('qp-meta').innerHTML=`<span>📅 ${dateStr}</span><span>🏷 ${isFb?'Facebook Feed':'Instagram Feed'}</span><span>📁 ${p.proj}</span>`;
+  const reschedBtn=document.getElementById('qp-resched-btn');
+  if(reschedBtn)reschedBtn.onclick=()=>{closeQuickPanel();reschedPost(id);};
+  document.getElementById('quick-panel').classList.add('open');
+}
+function closeQuickPanel(){document.getElementById('quick-panel').classList.remove('open');}
+function removePost(id){S.scheduled=S.scheduled.filter(x=>x.id!==id);renderScheduled();toast('Post removed from schedule');}
+
+/* ══ CHAT SEND ══ */
+/* ══ DYNAMIC PLACEHOLDER ══ */
+function updatePlaceholder(){
+  const ci=document.getElementById('ci');
+  if(!ci)return;
+  const m=S.mode,p=S.phase;
+  let hint='Ask AI to adjust…';
+  if(m==='lf'){
+    if(p.lf===1)hint='e.g. Professional, Dynamic…';
+    else if(p.lf==='cta')hint='e.g. Book a demo, Sign up now…';
+    else if(p.lf===4)hint='e.g. Cut shorter, change CTA…';
+    else if(p.lf===5)hint='Go to Infographic or Posts…';
+  } else if(m==='ig'){
+    if(p.ig===0.5)hint='e.g. one per key point, or summary…';
+    else if(p.ig===0.6)hint='e.g. remove point 3, keep all…';
+    else if(p.ig===1)hint='e.g. data-heavy, brand story…';
+    else if(p.ig===3)hint='e.g. 1080×1080, 1080×1350, 1920×1080…';
+    else if(p.ig===4)hint='e.g. another size, create posts…';
+  } else if(m==='post'){
+    if(p.post===0.5||p.post===1)hint='e.g. professional, conversational, bold…';
+    else if(p.post===5)hint='e.g. rewrite, change tone…';
+  }
+  ci.placeholder=hint;
+}
+function parseIntent(t){
+  const l=t.toLowerCase().trim();
+  const has=(...words)=>words.some(w=>l.includes(w));
+
+  if(S.mode==='ig'){
+    // Output mode — phase 0.5
+    if(S.phase.ig===0.5){
+      if(has('summary','all point','gộp','tổng','1 ảnh tất','one image all'))
+        return ()=>pickIGMode('summary',null);
+      if(has('per key','per kp','từng','mỗi','riêng','1 image per','one image per','one per'))
+        return ()=>pickIGMode('per-kp',null);
+      if(has('both','cả hai','tất cả','all','hết'))
+        return ()=>pickIGMode('both',null);
+      // user wants to see key points first before deciding
+      if(has('key point','xem','see','first','trước','point','kp'))
+        return ()=>{
+          const kpH=KPS.map((t,i)=>`<div class="kp-chip" data-on="${i<4?'1':'0'}" onclick="toggleKP(this)" style="border-color:${i<4?'var(--grn)':'var(--rule)'};background:${i<4?'var(--grn-a)':'var(--surf)'}"><div class="kp-chkbox" style="background:${i<4?'var(--grn)':'var(--rule)'}"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" style="${i<4?'':'display:none'}width:8px;height:8px"><path d="M20 6L9 17l-5-5"/></svg></div><div class="kp-text">${t}</div></div>`).join('');
+          addMsg('ai',`Here are the <strong>${KPS.length} key points</strong> extracted — top 4 pre-selected:<br><br>${kpH}<br>Then choose: one summary image, one per key point, or both?`,[
+            {v:'ig-mode-summary',l:'One image — all key points',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>'},
+            {v:'ig-mode-per',l:'One image per key point',ico:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'},
+            {v:'ig-mode-both',l:'Both — summary + per key point',ico:'<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/>'},
+          ]);
+        };
+    }
+    // Key point confirm — phase 0.6
+    if(S.phase.ig===0.6){
+      if(has('ok','done','confirm','xác nhận','tiếp','next','continue','tất cả','all','hết'))
+        return ()=>handleIG('ig-kp-done','Confirm key points →');
+    }
+    // Visual style — phase 1
+    if(S.phase.ig===1){
+      if(has('data','số liệu','stat','heavy','number'))
+        return ()=>handleIG('ig1','Data-heavy — stats front and center');
+      if(has('brand','story','visual'))
+        return ()=>handleIG('ig2','Brand story — visual, on-brand');
+      if(has('step','how to','how-to','hướng dẫn','tutorial'))
+        return ()=>handleIG('ig3','Step-by-step — how-to format');
+      if(has('result','outcome','kết quả','roi'))
+        return ()=>handleIG('ig4','Results-focused — outcomes only');
+    }
+    // Size — phase 3
+    if(S.phase.ig===3){
+      if(has('square','1080x1080','1080×1080','vuông','instagram','facebook'))
+        return ()=>handleIG('sz0','Square 1080×1080 — Instagram · Facebook');
+      if(has('portrait','4:5','1350','dọc','story'))
+        return ()=>handleIG('sz1','Portrait 1080×1350 — Instagram Feed (4:5)');
+      if(has('wide','1920','ngang','cover','linkedin','landscape'))
+        return ()=>handleIG('sz2','Wide 1920×1080 — Facebook Cover · LinkedIn');
+    }
+    // After gen — phase 4
+    if(S.phase.ig===4){
+      if(has('another','more','thêm','size','khác','again'))
+        return ()=>{dOpts();genAnotherSize();};
+      if(has('post','caption','bài viết','create post','tạo post'))
+        return ()=>{dOpts();switchMode('post');};
+    }
+  }
+
+  if(S.mode==='lf'){
+    // Style — phase 1
+    if(S.phase.lf===1){
+      if(has('professional','clean','formal','chuyên'))
+        return ()=>handleLF('lf1','Professional — clean, focused');
+      if(has('dynamic','fast','energy','nhanh','mạnh'))
+        return ()=>handleLF('lf2','Dynamic — fast cuts, high energy');
+      if(has('premium','cinematic','brand feel','sang'))
+        return ()=>handleLF('lf3','Premium — cinematic, brand feel');
+      if(has('social','hook','vertical','tiktok','reels'))
+        return ()=>handleLF('lf4','Social-first — hooks, vertical');
+    }
+    // CTA — phase 'cta'
+    if(S.phase.lf==='cta'){
+      if(has('website','web','trang web','visit'))
+        return ()=>handleLF('lfc1','Visit our website');
+      if(has('demo','book','đặt lịch'))
+        return ()=>handleLF('lfc2','Book a demo');
+      if(has('sign up','signup','register','đăng ký','sub','subscribe','follow','like','share'))
+        return ()=>handleLF('lfc3','Sign up now');
+      if(has('contact','liên hệ','message','inbox'))
+        return ()=>handleLF('lfc4','Contact us');
+    }
+    // After approve — phase 5
+    if(S.phase.lf===5){
+      if(has('infographic','ảnh','image','graphic'))
+        return ()=>{dOpts();switchMode('ig');};
+      if(has('post','caption','bài viết'))
+        return ()=>{dOpts();switchMode('post');};
+    }
+  }
+
+  if(S.mode==='post'){
+    if(S.phase.post===0.5||S.phase.post===1){
+      if(has('professional','formal','thought','chuyên'))
+        return ()=>handlePost('p1','Professional — thought leadership');
+      if(has('convers','approachable','friendly','thân','nhẹ'))
+        return ()=>handlePost('p2','Conversational — approachable, clear');
+      if(has('bold','direct','mạnh','marketing','marketing copy'))
+        return ()=>handlePost('p3','Bold & direct — marketing copy');
+    }
+  }
+
+  return null;
+}
+
+function ciSend(){
+  const ci=document.getElementById('ci'),t=ci.value.trim();
+  if(!t)return;ci.value='';ciR(ci);addMsg('user',t);
+  const m=S.mode;
+
+  // Try intent parse first — works across ALL phases
+  const action=parseIntent(t);
+  if(action){action();return;}
+
+  // Phase-specific free text handling
+  if(m==='lf'&&S.phase.lf===4){
+    S.lf_ver++;
+    setVid(true,'Applying changes…');setAI('working','Re-editing…');
+    setTimeout(()=>addMsg('ai','On it — applying your changes…'),260);
+    setFill(0);
+    let p=0;
+    const iv=setInterval(()=>{
+      p+=1;setFill(p);
+      if(p>=100){clearInterval(iv);setTimeout(()=>{
+        const pb=document.getElementById('vprogbar');if(pb)pb.classList.remove('on');
+        setVidReady();
+        addMsg('ai',`Edit v${S.lf_ver} ready. Check the preview — approve or keep adjusting.`);
+        setAI('done',`v${S.lf_ver}`);
+      },300);}
+    },24);
+  } else if(m==='lf'&&S.phase.lf===5){
+    addMsg('ai','This version is approved and saved. Start a new project or continue to Infographic.');
+  } else if(m==='ig'&&S.phase.ig>=1){
+    // free text while in IG flow — gentle nudge with options still visible
+    addMsg('ai','Got it — tap one of the options above, or tell me more specifically what you want.');
+  } else if(m==='post'&&S.phase.post===5){
+    addMsg('ai','Revising…');setAI('working','Rewriting…');
+    setTimeout(()=>{addMsg('ai','Posts updated. Edit the caption directly in the preview.');setAI('done','Done');},2000);
+  } else {
+    // Generic fallback — helpful, not dismissive
+    addMsg('ai','I\'m here — once the current step is done I can help adjust. Or pick one of the options above.');
+  }
+}
+function ciKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ciSend();}}
+function ciR(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,72)+'px';}
+function pick(v,l){
+  if(v==='lf-to-ig'){dOpts();switchMode('ig');}
+  else if(v==='lf-to-post'){dOpts();switchMode('post');}
+  else if(v==='ig-mode-summary'){dOpts();addMsg('user',l);pickIGMode('summary',null);}
+  else if(v==='ig-mode-per'){dOpts();addMsg('user',l);pickIGMode('per-kp',null);}
+  else if(v==='ig-mode-both'){dOpts();addMsg('user',l);pickIGMode('both',null);}
+  else if(v.startsWith('lf'))handleLF(v,l);
+  else if(v==='sz-more'){dOpts();genAnotherSize();}
+  else if(v==='to-post'){dOpts();switchMode('post');}
+  else if(v==='ig-kp-done'||v==='pcap-sel')handleIG(v,l)||handlePost(v,l);
+  else if(v.startsWith('ig')||v.startsWith('sz'))handleIG(v,l);
+  else if(v.startsWith('p'))handlePost(v,l);
+}
+
+/* ══ MARK DONE ══ */
+function markDone(mode){
+  const st=document.getElementById('stp-'+mode);if(st)st.className='stp done';
+  const sn=document.getElementById('sn-'+mode);if(sn)sn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:8px;height:8px"><path d="M20 6L9 17l-5-5"/></svg>';
+  const ss=document.getElementById('ss-'+mode);if(ss)ss.textContent='Done';
+  const mt=document.getElementById('mt-'+mode);if(mt){mt.classList.add('done');mt.querySelector('.mt-dot').style.display='block';}
+  ({lf:'sarr2',ig:'sarr3'}[mode])&&document.getElementById({lf:'sarr2',ig:'sarr3'}[mode])?.classList.add('lit');
+}
+
+/* ══ LF TAB SWITCH ══ */
+function switchLFTab(tab){
+  if(tab==='export'&&document.getElementById('otab-exp')?.classList.contains('locked')){toast('Approve the edit first to unlock export');return;}
+  document.getElementById('otab-prev').classList.toggle('on',tab==='preview');
+  document.getElementById('otab-exp').classList.toggle('on',tab==='export');
+  document.getElementById('pane-lf-prev').classList.toggle('on',tab==='preview');
+  document.getElementById('pane-lf-exp').classList.toggle('on',tab==='export');
+}
+
+/* ══ VIDEO PLAYER ══ */
+function setVid(on,lbl){const e=document.getElementById('vfi');if(!e)return;e.innerHTML=on?`<div class="vspin"></div><div class="vspin-l">${lbl.toUpperCase()}</div>`:'<div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div class="vplay" onclick="toast(\'Playing…\')"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div></div>';}
+function setFill(w){
+  const ring=document.getElementById('vfill'),
+        pb=document.getElementById('vprogbar'),
+        pct=document.getElementById('vprog-pct'),
+        lbl=document.getElementById('vprog-label');
+  const pct_n=Math.round(w);
+  // SVG circle: r=30, circumference = 2*π*30 ≈ 188.5
+  if(ring)ring.style.strokeDashoffset=(188.5*(1-w/100)).toFixed(1);
+  if(pct)pct.textContent=pct_n+'%';
+  if(pb){w>0&&w<100?pb.classList.add('on'):pb.classList.remove('on');}
+  if(lbl){
+    if(w<20)lbl.textContent='Detecting scenes…';
+    else if(w<40)lbl.textContent='Cutting clips…';
+    else if(w<60)lbl.textContent='Adding B-roll…';
+    else if(w<80)lbl.textContent='Balancing audio…';
+    else lbl.textContent='Building CTA…';
+  }
+}
+function setVidReady(){
+  const sc=[{bg:'#1a0a1a',l:'Intro',t:'0:00'},{bg:'#0a1628',l:'Problem',t:'0:24'},{bg:'#1a2e1a',l:'Solution',t:'0:51'},{bg:'#2e1a1a',l:'Demo',t:'1:12'},{bg:'#1a1a2e',l:'Results',t:'1:48'},{bg:'#0a1a0a',l:'CTA',t:'2:18'}];
+  const cuts=[12,27,38,51,64,72,80,89];
+  const scH=sc.map((s,i)=>`<div class="vp-sc ${i===0?'on':''}" onclick="this.parentElement.querySelectorAll('.vp-sc').forEach(x=>x.classList.remove('on'));this.classList.add('on')" style="background:${s.bg}" title="${s.l} · ${s.t}"><span>${s.l}<br>${s.t}</span></div>`).join('');
+  const cutH=cuts.map(p=>`<div class="vtl-cut" style="left:${p}%"></div>`).join('');
+  document.getElementById('vfi').innerHTML=`<div class="vp"><div class="vp-scenes">${scH}</div><div class="vp-main"><div class="vplay" onclick="togglePlay(this)"><svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg></div><div class="vbadge">v${S.lf_ver} · 12 cuts · 1:56</div></div><div class="vtl"><div class="vtl-track"><div class="vtl-bg"><div class="vtl-fill" id="vt-fill"></div>${cutH}</div><div class="vtl-head" id="vt-head"></div></div><div class="vtl-times"><span class="vtl-t">0:00</span><span class="vtl-t">0:29</span><span class="vtl-t">0:58</span><span class="vtl-t">1:27</span><span class="vtl-t">1:56</span></div></div></div>`;
+}
+let _playing=false,_playIv;
+function togglePlay(btn){
+  _playing=!_playing;
+  btn.innerHTML=_playing?'<svg viewBox="0 0 24 24" fill="white"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>':'<svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg>';
+  clearInterval(_playIv);
+  if(_playing){let p=38;_playIv=setInterval(()=>{p=Math.min(p+.4,100);const f=document.getElementById('vt-fill'),h=document.getElementById('vt-head');if(f)f.style.width=p+'%';if(h){h.style.left=p+'%';h.style.transition='left .1s linear';}if(p>=100){clearInterval(_playIv);_playing=false;btn.innerHTML='<svg viewBox="0 0 24 24" fill="white"><path d="M5 3l14 9-14 9V3z"/></svg>';}},100);}
+}
+
+/* ══ USAGE ══ */
+let _used=7;const _max=20;
+function updateUsage(d){
+  _used=Math.min(_max,_used+d);
+  const pct=(_used/_max*100).toFixed(0);
+  const c=document.getElementById('cr-val'),f=document.getElementById('cr-fill');
+  if(c)c.textContent=`${_used} / ${_max}`;if(f)f.style.width=pct+'%';
+  if(_used>=_max){if(c)c.style.color='var(--red)';toast('AI credit limit reached — upgrade to continue');}
+  else if(_used>=_max*.8){if(c)c.style.color='var(--amb)';toast((_max-_used)+' AI credits remaining');}
+}
+
+/* ══ DRAG RESIZE ══ */
+(()=>{
+  const h=document.getElementById('dhandle'),cc=document.getElementById('chat-col'),body=document.querySelector('.ed-body');
+  if(!h||!cc||!body)return;
+  let drag=false,sx=0,sw=0,hint=false;
+  h.addEventListener('mouseenter',()=>{if(!hint){hint=true;toast('Drag to resize · double-click to reset');}});
+  h.addEventListener('mousedown',e=>{drag=true;sx=e.clientX;sw=cc.offsetWidth;h.classList.add('drag');document.body.style.cursor='col-resize';document.body.style.userSelect='none';e.preventDefault();});
+  document.addEventListener('mousemove',e=>{if(!drag)return;const tot=body.offsetWidth,mn=180,mx=tot-240;cc.style.width=Math.max(mn,Math.min(mx,sw+e.clientX-sx))+'px';});
+  document.addEventListener('mouseup',()=>{if(!drag)return;drag=false;h.classList.remove('drag');document.body.style.cursor='';document.body.style.userSelect='';});
+  h.addEventListener('dblclick',()=>{cc.style.width='340px';toast('Panel reset');});
+})();
+</script>
+</body>
+</html>
